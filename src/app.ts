@@ -6,19 +6,32 @@ import authRouter from "./api/v1/common/auth/auth.routes.js";
 import authProtectedRouter from "./api/v1/common/auth/auth.protected.routes.js";
 import errorMiddleware from "./middlewares/error.middleware.js";
 import cookieParser from "cookie-parser";
+import { setupSwagger } from "./infrastructure/swagger/swagger.setup.js";
+import { globalRateLimiter } from "./middlewares/global.rate.limit.middleware.js";
+import config from "./infrastructure/config/env.index.js";
 
 export const app = express();
 
+app.set("trust proxy", 1);
+
+// ─── Global Middlewares ───
 app.use(cookieParser());
 app.use(express.json());
 
+// ─── Global Rate Limiting (Production) ───
+if (config.NODE_ENV === "production") {
+  app.use(globalRateLimiter);
+}
+
+// ─── Swagger ───
+await setupSwagger(app);
+
+// ---------- Routes ----------
 app.use("/health", healthRouter);
-
 app.use("/api/v1/adminProtected", adminProtectedRouter);
-
 app.use("/api/v1/user", userRouter);
-
 app.use("/api/v1/common/auth", authRouter);
 app.use("/api/v1/common/authProtected", authProtectedRouter);
 
+// ─── Error Handler ───
 app.use(errorMiddleware);

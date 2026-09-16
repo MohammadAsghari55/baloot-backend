@@ -1,0 +1,41 @@
+openapi: 3.0.3
+
+info:
+  title: 🌰 Baloot Backend API
+  version: 1.0.0
+  description: |
+    Core infrastructure for a scalable e-commerce platform 
+    and multi-faceted ecosystem.
+
+    Built with Clean Architecture (DDD), Node.js, Express 5, 
+    TypeScript (Strict Mode), PostgreSQL, and Redis.
+
+servers:
+  - url: http://localhost:3000
+    description: Local development
+  - url: https://api.baloot.com
+    description: Production (coming soon)
+
+tags:
+  - name: Auth
+    description: Public authentication endpoints
+  - name: Auth Protected
+    description: Authenticated endpoints
+  - name: User
+    description: User registration and profile management
+  - name: Admin Protected
+    description: Super admin operations
+  - name: Health
+    description: System health check
+
+paths: {}
+
+components:
+  securitySchemes:
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: accessToken
+      description: JWT access token stored in HTTP-only cookie
+
+  schemas: {}

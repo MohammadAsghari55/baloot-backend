@@ -35,6 +35,11 @@ const envSchema = z.object({
   ADMIN_USERNAME: z.string().min(5).default("BalootSuperAdmin"),
   ADMIN_EMAIL: z.string().email().default("admin@baloot.local"),
   ADMIN_PASSWORD: z.string().min(8),
+  GLOBAL_RATE_LIMIT_WINDOW: z.coerce
+    .number()
+    .positive()
+    .default(15 * 60),
+  GLOBAL_RATE_LIMIT_MAX: z.coerce.number().positive().default(65),
 });
 
 export default envSchema;

@@ -17,8 +17,9 @@ function errorMiddleware(
     return res.status(err.statusCode).json({
       success: false,
       error: {
-        code: err.code,
         message: err.message,
+        code: err.code,
+        statusCode: err.statusCode,
         details: mappedDetails,
       },
     });
@@ -38,6 +39,17 @@ function errorMiddleware(
         message,
         code: err.code,
         statusCode: err.statusCode,
+      },
+    });
+  }
+
+  if (err instanceof SyntaxError && "body" in err) {
+    return res.status(400).json({
+      success: false,
+      error: {
+        message: "Invalid JSON in request body",
+        code: "INVALID_JSON",
+        statusCode: 400,
       },
     });
   }

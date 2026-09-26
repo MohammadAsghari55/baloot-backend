@@ -39,7 +39,7 @@ services:
     container_name: baloot-mailpit-dev
     restart: unless-stopped
     ports:
-      - "2525:1025"
+      - "3025:1025"
       - "8025:8025"
     networks:
       - baloot-network

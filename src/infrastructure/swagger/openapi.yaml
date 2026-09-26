@@ -10,6 +10,13 @@ info:
     Built with Clean Architecture (DDD), Node.js, Express 5, 
     TypeScript (Strict Mode), PostgreSQL, and Redis.
 
+    **Global Error Handling:**
+    All endpoints may return the following errors:
+
+    - `400 INVALID_JSON` — Request body is not valid JSON
+    - `429 TOO_MANY_REQUESTS` — Rate limit exceeded (65 requests per 15 minutes per IP)
+    - `500 INTERNAL_ERROR` — Unexpected server error
+
 servers:
   - url: http://localhost:3000
     description: Local development
@@ -36,6 +43,14 @@ components:
       type: apiKey
       in: cookie
       name: accessToken
-      description: JWT access token stored in HTTP-only cookie
+      description: |
+        The browser automatically sends this cookie after login.
+
+        To test protected endpoints:
+          1. Execute POST /api/v1/common/auth/login
+          2. The browser stores the cookie automatically
+          3. All protected endpoints will now work
+
+        No manual token entry is needed.
 
   schemas: {}

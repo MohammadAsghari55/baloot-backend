@@ -1,0 +1,166 @@
+/api/v1/adminProtected/register:
+  post:
+    tags:
+      - Admin Protected
+    summary: Register a new Admin (super_admin only)
+    description: |
+      Creates a pending admin registration in Redis. The new admin 
+      must verify via the code sent to the super admin's email before 
+      the account is persisted in the database.
+
+      **Only users with `super_admin` role can call this endpoint.**
+    operationId: registerAdmin
+    security:
+      - cookieAuth: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/RegisterRequest"
+
+    responses:
+      "201":
+        description: New Admin saved in Redis successfully, please verify to save in database
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                success:
+                  type: boolean
+                  example: true
+                message:
+                  type: string
+                  example: New Admin saved in Redis successfully, please verify to save in database
+                warning:
+                  type: string
+                  description: |
+                    Present only if the Verification email could not be sent.
+                  example: "Verification email could not be sent. Please request a new code."
+
+      "400":
+        description: Validation error (Zod)
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ErrorResponse"
+            example:
+              success: false
+              error:
+                message: Validation failed
+                code: VALIDATION_ERROR
+                statusCode: 400
+                details:
+                  - path: email
+                    message: Invalid email address
+
+      "401":
+        description: Invalid access token, expired session, or super admin not found
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ErrorResponse"
+            examples:
+              invalidAccessToken:
+                value:
+                  success: false
+                  error:
+                    message: Invalid access token
+                    code: INVALID_ACCESS_TOKEN
+                    statusCode: 401
+              accessTokenExpired:
+                value:
+                  success: false
+                  error:
+                    message: Access token has expired
+                    code: ACCESS_TOKEN_EXPIRED
+                    statusCode: 401
+              versionMismatch:
+                value:
+                  success: false
+                  error:
+                    message: Session version mismatch. Please log in again.
+                    code: VERSION_MISMATCH
+                    statusCode: 401
+              sessionInactive:
+                value:
+                  success: false
+                  error:
+                    message: Your session is no longer active. Please log in again.
+                    code: SESSION_INACTIVE
+                    statusCode: 401
+              invalidCredentials:
+                value:
+                  success: false
+                  error:
+                    message: Invalid username or password
+                    code: INVALID_CREDENTIALS
+                    statusCode: 401
+
+      "403":
+        description: Caller is not a super_admin
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ErrorResponse"
+            example:
+              success: false
+              error:
+                message: Invalid role for this endpoint
+                code: INVALID_ROLE
+                statusCode: 403
+
+      "404":
+        description: User not found (rare — fallback when Redis session is unavailable)
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ErrorResponse"
+            example:
+              success: false
+              error:
+                message: Resource not found
+                code: NOT_FOUND
+                statusCode: 404
+
+      "409":
+        description: Email or username already exists, or a pending request already exists
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ErrorResponse"
+            examples:
+              emailExists:
+                value:
+                  success: false
+                  error:
+                    message: Email already exists
+                    code: EMAIL_EXISTS
+                    statusCode: 409
+              usernameExists:
+                value:
+                  success: false
+                  error:
+                    message: Username already taken
+                    code: USERNAME_EXISTS
+                    statusCode: 409
+              pendingExists:
+                value:
+                  success: false
+                  error:
+                    message: You already have a pending admin registration request. Please complete it or wait for it to expire.
+                    code: PENDING_ADMIN_REQUEST_EXISTS
+                    statusCode: 409
+      "429":
+        description: Too many requests (Redis NX failed)
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ErrorResponse"
+            example:
+              success: false
+              error:
+                code: TOO_MANY_REQUESTS
+                message: Too many requests. Please try again later.
+                statusCode: 429

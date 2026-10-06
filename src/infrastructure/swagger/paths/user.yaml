@@ -1,0 +1,81 @@
+/api/v1/user/register:
+  post:
+    tags:
+      - User
+    summary: Register a new user
+    description: |
+      Creates a new user account with the `user` role.
+
+      After successful registration, a 6-digit verification code 
+      is sent to the provided email. The user must verify their 
+      email before they can log in.
+    operationId: registerUser
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/RegisterRequest"
+
+    responses:
+      "201":
+        description: User registered successfully
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                success:
+                  type: boolean
+                  example: true
+                message:
+                  type: string
+                  example: User registered successfully, please login
+                data:
+                  $ref: "#/components/schemas/UserResponse"
+                warning:
+                  type: string
+                  description: |
+                    Present only if the verification email could not be sent.
+                  example: "Verification email could not be sent. Please request a new code."
+
+      "400":
+        description: Validation error (Zod)
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ErrorResponse"
+            examples:
+              validationError:
+                summary: Validation error (Zod)
+                value:
+                  success: false
+                  error:
+                    message: Validation failed
+                    code: VALIDATION_ERROR
+                    statusCode: 400
+                    details:
+                      - path: email
+                        message: Invalid email address
+
+      "409":
+        description: Email or username already exists
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ErrorResponse"
+            examples:
+              emailExists:
+                value:
+                  success: false
+                  error:
+                    message: Email already exists
+                    code: EMAIL_EXISTS
+                    statusCode: 409
+              usernameExists:
+                value:
+                  success: false
+                  error:
+                    message: Username already taken
+                    code: USERNAME_EXISTS
+                    statusCode: 409

@@ -1,0 +1,24 @@
+ErrorResponse:
+  type: object
+  properties:
+    success:
+      type: boolean
+    error:
+      type: object
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        statusCode:
+          type: integer
+        details:
+          type: array
+          description: Present only for validation errors
+          items:
+            type: object
+            properties:
+              path:
+                type: string
+              message:
+                type: string

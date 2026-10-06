@@ -1,0 +1,52 @@
+RegisterRequest:
+  type: object
+  required:
+    - email
+    - username
+    - password
+    - confirmPassword
+  properties:
+    email:
+      type: string
+      format: email
+      example: user@example.com
+    username:
+      type: string
+      minLength: 5
+      maxLength: 40
+      pattern: "^[a-zA-Z0-9_]+$"
+      description: Letters, numbers, and underscore only
+      example: john_doe
+    password:
+      type: string
+      minLength: 8
+      description: |
+        Must contain:
+        - At least one uppercase letter
+        - At least one lowercase letter
+        - At least one number
+        - At least one special character (@ - $ & ! ...)
+      example: StrongPass@123
+    confirmPassword:
+      type: string
+      description: Must match the password field
+      example: StrongPass@123
+
+UserResponse:
+  type: object
+  properties:
+    id:
+      type: string
+      format: uuid
+      example: 550e8400-e29b-41d4-a716-446655440000
+    email:
+      type: string
+      format: email
+      example: user@example.com
+    username:
+      type: string
+      example: john_doe
+    role:
+      type: string
+      enum: [user, admin, super_admin]
+      example: user

@@ -7,11 +7,12 @@ class UserController {
   constructor(private registerUseCase: RegisterUserUseCase) {}
 
   async register(req: Request, res: Response) {
-    const userDto = await this.registerUseCase.execute(req.body);
+    const { response, warning } = await this.registerUseCase.execute(req.body);
     res.status(201).json({
       success: true,
       message: "User registered successfully, please login",
-      data: userDto,
+      data: response,
+      ...(warning && { warning }),
     });
   }
 }

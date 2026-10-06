@@ -25,13 +25,17 @@ class VerifyRegisterAdminUseCase {
     private readonly expireTimeMs: number,
   ) {}
 
-  async execute(dto: VerifyRegisterDto, userId: string, userRole: string) {
+  async execute(
+    dto: VerifyRegisterDto,
+    superAdminId: string,
+    userRole: string,
+  ) {
     if (userRole !== "super_admin") {
       throw AppError.forbidden("INVALID_ROLE");
     }
 
     const redisNewAdmin =
-      await this.registerAdminService.getPendingAdmin(userId);
+      await this.registerAdminService.getPendingAdmin(superAdminId);
 
     if (!redisNewAdmin) {
       throw AppError.unauthorized("INVALID_CREDENTIALS");
@@ -95,7 +99,7 @@ class VerifyRegisterAdminUseCase {
         };
       });
 
-    await this.registerAdminService.deletePendingAdmin(userId);
+    await this.registerAdminService.deletePendingAdmin(superAdminId);
 
     const warning =
       await this.emailOrchestrationService.sendVerificationEmailWithWarning(

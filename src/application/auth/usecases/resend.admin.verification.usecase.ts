@@ -9,19 +9,19 @@ class ResendAdminVerificationUseCase {
     private emailOrchestrationService: IEmailOrchestrationService,
     private registerAdminService: IRegisterAdminService,
   ) {}
-  async execute(userId: string, userRole: string) {
+  async execute(superAdminId: string, userRole: string) {
     if (userRole !== "super_admin") {
       throw AppError.forbidden("INVALID_ROLE");
     }
 
     const redisNewAdmin =
-      await this.registerAdminService.getPendingAdmin(userId);
+      await this.registerAdminService.getPendingAdmin(superAdminId);
 
     if (!redisNewAdmin) {
       throw AppError.badRequest("NO_PENDING_REQUEST");
     }
 
-    const user = await this.userApplicationService.readById(userId);
+    const user = await this.userApplicationService.readById(superAdminId);
 
     if (!user) {
       throw AppError.unauthorized("INVALID_CREDENTIALS");

@@ -15,13 +15,13 @@ class RegisterAdminUseCase {
     private registerAdminService: IRegisterAdminService,
   ) {}
 
-  async execute(dto: RegisterDto, userId: string, userRole: string) {
+  async execute(dto: RegisterDto, superAdminId: string, userRole: string) {
     if (userRole !== "super_admin") {
       throw AppError.forbidden("INVALID_ROLE");
     }
 
     const redisNewAdmin =
-      await this.registerAdminService.getPendingAdmin(userId);
+      await this.registerAdminService.getPendingAdmin(superAdminId);
 
     if (redisNewAdmin) {
       throw AppError.fromCode("PENDING_ADMIN_REQUEST_EXISTS");
@@ -40,7 +40,7 @@ class RegisterAdminUseCase {
       existingUsername,
     );
 
-    const user = await this.userApplicationService.readById(userId);
+    const user = await this.userApplicationService.readById(superAdminId);
 
     if (!user) {
       throw AppError.unauthorized("INVALID_CREDENTIALS");
@@ -52,7 +52,7 @@ class RegisterAdminUseCase {
       this.emailOrchestrationService.generateVerificationCode();
 
     const saved = await this.registerAdminService.savePendingAdmin(
-      userId,
+      superAdminId,
       {
         email: dto.email,
         username: dto.username,

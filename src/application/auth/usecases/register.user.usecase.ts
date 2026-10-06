@@ -23,9 +23,6 @@ class RegisterUserUseCase {
   ) {}
 
   async execute(dto: RegisterDto) {
-    if (dto.role && dto.role !== "user") {
-      throw AppError.forbidden("INVALID_ROLE");
-    }
     if (dto.password !== dto.confirmPassword) {
       throw AppError.validation("PASSWORD_MISMATCH");
     }

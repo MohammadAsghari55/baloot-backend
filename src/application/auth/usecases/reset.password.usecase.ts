@@ -28,14 +28,14 @@ class ResetPasswordUseCase {
     );
 
     if (!userInfo) {
-      throw AppError.unauthorized("INVALID_CREDENTIALS");
+      throw AppError.badRequest("INVALID_RESET_CODE");
     }
     const resetCode = await this.forgetPasswordService.getResetCode(
       userInfo.id,
     );
 
     if (!resetCode) {
-      throw AppError.unauthorized("INVALID_CREDENTIALS");
+      throw AppError.badRequest("INVALID_RESET_CODE");
     }
 
     const isMatch = await this.bcryptService.compare(
@@ -44,7 +44,15 @@ class ResetPasswordUseCase {
     );
 
     if (!isMatch) {
-      throw AppError.unauthorized("INVALID_CREDENTIALS");
+      throw AppError.badRequest("INVALID_RESET_CODE");
+    }
+
+    const deleted = await this.forgetPasswordService.deleteResetCode(
+      userInfo.id,
+    );
+
+    if (!deleted) {
+      throw AppError.badRequest("RESET_REQUEST_INVALID");
     }
 
     const { user, response } = await this.transactionManager.runInTransaction(
@@ -56,14 +64,6 @@ class ResetPasswordUseCase {
 
         if (!user) {
           throw AppError.notFound("NOT_FOUND");
-        }
-
-        const deleted = await this.forgetPasswordService.deleteResetCode(
-          userInfo.id,
-        );
-
-        if (!deleted) {
-          throw AppError.unauthorized("INVALID_CREDENTIALS");
         }
 
         const hashedPassword = await this.bcryptService.hash(dto.newPassword);

@@ -15,4 +15,14 @@ export const VerificationErrors = {
     message: "Email address is already verified.",
     status: 400,
   },
+  RESET_REQUEST_INVALID: {
+    code: "RESET_REQUEST_INVALID",
+    message: "The reset request is no longer valid. Please start over.",
+    status: 400,
+  },
+  INVALID_RESET_CODE: {
+    code: "INVALID_RESET_CODE",
+    message: "The password reset code is invalid or expired.",
+    status: 400,
+  },
 } as const;

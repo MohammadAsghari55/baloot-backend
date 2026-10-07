@@ -1,8 +1,9 @@
 import { Router } from "express";
 import healthController from "./health.controller.js";
+import asyncHandler from "../../shared/utils/async.handler.js";
 
 const router = Router();
 
-router.get("/", healthController.check);
+router.get("/", asyncHandler(healthController.check));
 
 export default router;

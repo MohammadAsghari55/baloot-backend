@@ -1,10 +1,10 @@
 import { Request, Response } from "express";
-import healthService from "../../domains/health/services/health.service.js";
+import healthService from "../../infrastructure/health/health.service.js";
 
 const healthController = {
-  check(req: Request, res: Response) {
-    const result = healthService.check();
-    res.status(200).json(result);
+  async check(req: Request, res: Response) {
+    const result = await healthService.check();
+    res.status(result.status === "ok" ? 200 : 503).json(result);
   },
 };
 

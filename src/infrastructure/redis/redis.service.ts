@@ -50,6 +50,18 @@ class RedisService implements IRedisService {
     }
   }
 
+  async ping(): Promise<string> {
+    try {
+      return await this.client.ping();
+    } catch (error) {
+      throw AppError.internalWithOptions("REDIS_OPERATION_FAILED", {
+        message: `Failed to ping Redis`,
+        cause: error,
+        isPublic: false,
+      });
+    }
+  }
+
   async set(key: string, value: unknown, ttl?: number): Promise<void> {
     try {
       const stringValue =

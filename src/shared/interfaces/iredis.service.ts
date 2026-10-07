@@ -1,6 +1,8 @@
 interface IRedisService {
   connect(): Promise<void>;
 
+  ping(): Promise<string>;
+
   set(key: string, value: unknown, ttl?: number): Promise<void>;
 
   setIfNotExists(key: string, value: string, ttl: number): Promise<boolean>;

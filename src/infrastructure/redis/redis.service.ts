@@ -60,12 +60,11 @@ class RedisService implements IRedisService {
         await this.client.set(key, stringValue);
       }
     } catch (error) {
-      throw new AppError(
-        `Failed to set key "${key}" in Redis`,
-        500,
-        "REDIS_OPERATION_FAILED",
-        { cause: error, isPublic: false },
-      );
+      throw AppError.internalWithOptions("REDIS_OPERATION_FAILED", {
+        message: `Failed to set key "${key}" in Redis`,
+        cause: error,
+        isPublic: false,
+      });
     }
   }
 
@@ -83,11 +82,11 @@ class RedisService implements IRedisService {
     } catch (error) {
       logger.error("Redis setIfNotExists failed:", error);
 
-      throw new AppError(
-        "Failed to set key in Redis",
-        500,
-        "REDIS_OPERATION_FAILED",
-      );
+      throw AppError.internalWithOptions("REDIS_OPERATION_FAILED", {
+        message: `Failed to set key "${key}" in Redis`,
+        cause: error,
+        isPublic: false,
+      });
     }
   }
 
@@ -97,12 +96,11 @@ class RedisService implements IRedisService {
       if (!value) return null;
       return JSON.parse(value) as T;
     } catch (error) {
-      throw new AppError(
-        `Failed to get key "${key}" from Redis`,
-        500,
-        "REDIS_OPERATION_FAILED",
-        { cause: error, isPublic: false },
-      );
+      throw AppError.internalWithOptions("REDIS_OPERATION_FAILED", {
+        message: `Failed to get key "${key}" from Redis`,
+        cause: error,
+        isPublic: false,
+      });
     }
   }
 
@@ -110,12 +108,11 @@ class RedisService implements IRedisService {
     try {
       return await this.client.del(key);
     } catch (error) {
-      throw new AppError(
-        `Failed to delete key "${key}" from Redis`,
-        500,
-        "REDIS_OPERATION_FAILED",
-        { cause: error, isPublic: false },
-      );
+      throw AppError.internalWithOptions("REDIS_OPERATION_FAILED", {
+        message: `Failed to delete key "${key}" from Redis`,
+        cause: error,
+        isPublic: false,
+      });
     }
   }
 
@@ -123,12 +120,11 @@ class RedisService implements IRedisService {
     try {
       return await this.client.incr(key);
     } catch (error) {
-      throw new AppError(
-        `Failed to increment key "${key}" in Redis`,
-        500,
-        "REDIS_OPERATION_FAILED",
-        { cause: error, isPublic: false },
-      );
+      throw AppError.internalWithOptions("REDIS_OPERATION_FAILED", {
+        message: `Failed to increment key "${key}" in Redis`,
+        cause: error,
+        isPublic: false,
+      });
     }
   }
 
@@ -137,12 +133,11 @@ class RedisService implements IRedisService {
       const result = await this.client.exists(key);
       return result === 1;
     } catch (error) {
-      throw new AppError(
-        `Failed to check existence of key "${key}" in Redis`,
-        500,
-        "REDIS_OPERATION_FAILED",
-        { cause: error, isPublic: false },
-      );
+      throw AppError.internalWithOptions("REDIS_OPERATION_FAILED", {
+        message: `Failed to check existence of key "${key}" in Redis`,
+        cause: error,
+        isPublic: false,
+      });
     }
   }
 
@@ -150,12 +145,11 @@ class RedisService implements IRedisService {
     try {
       return await this.client.keys(pattern);
     } catch (error) {
-      throw new AppError(
-        `Failed to list keys with pattern "${pattern}" in Redis`,
-        500,
-        "REDIS_OPERATION_FAILED",
-        { cause: error, isPublic: false },
-      );
+      throw AppError.internalWithOptions("REDIS_OPERATION_FAILED", {
+        message: `Failed to list keys with pattern "${pattern}" in Redis`,
+        cause: error,
+        isPublic: false,
+      });
     }
   }
 

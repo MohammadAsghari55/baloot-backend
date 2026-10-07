@@ -76,6 +76,7 @@ class AppError extends Error {
   static internalWithOptions(
     code: ErrorCode,
     options?: {
+      message?: string;
       publicMessage?: string;
       isPublic?: boolean;
       details?: { path: string; message: string }[];
@@ -83,7 +84,12 @@ class AppError extends Error {
     },
   ): AppError {
     const error = ErrorCodes[code];
-    return new AppError(error.message, 500, error.code, options);
+    return new AppError(
+      options?.message ?? error.message,
+      500,
+      error.code,
+      options,
+    );
   }
 }
 export default AppError;

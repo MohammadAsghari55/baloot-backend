@@ -18,13 +18,13 @@ class ResendAdminVerificationUseCase {
       await this.registerAdminService.getPendingAdmin(superAdminId);
 
     if (!redisNewAdmin) {
-      throw AppError.badRequest("NO_PENDING_REQUEST");
+      throw AppError.notFound("NO_PENDING_REQUEST");
     }
 
     const user = await this.userApplicationService.readById(superAdminId);
 
     if (!user) {
-      throw AppError.unauthorized("INVALID_CREDENTIALS");
+      throw AppError.notFound("NOT_FOUND");
     }
 
     const warning =

@@ -43,7 +43,7 @@ class RegisterAdminUseCase {
     const user = await this.userApplicationService.readById(superAdminId);
 
     if (!user) {
-      throw AppError.unauthorized("INVALID_CREDENTIALS");
+      throw AppError.notFound("NOT_FOUND");
     }
 
     const hashedPassword = await this.bcryptService.hash(dto.password);

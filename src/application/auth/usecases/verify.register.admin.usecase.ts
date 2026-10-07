@@ -38,7 +38,7 @@ class VerifyRegisterAdminUseCase {
       await this.registerAdminService.getPendingAdmin(superAdminId);
 
     if (!redisNewAdmin) {
-      throw AppError.unauthorized("INVALID_CREDENTIALS");
+      throw AppError.notFound("NO_PENDING_REQUEST");
     }
 
     if (dto.code !== redisNewAdmin.code) {

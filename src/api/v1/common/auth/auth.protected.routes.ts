@@ -1,5 +1,6 @@
 import { Router } from "express";
 import { changePasswordSchema } from "../../../../shared/validators/auth/change.password.schema.js";
+import { completeProfileSchema } from "../../../../shared/validators/auth/complete.profile.schema.js";
 import {
   extractorMiddleware,
   AccessCheckerMiddleware,
@@ -21,6 +22,13 @@ router.post(
   fullAccessGuardMiddleware,
   validateBodyMiddleware(changePasswordSchema),
   asyncHandler(authController.changePassword),
+);
+
+router.post(
+  "/completeProfile",
+  extractorMiddleware,
+  validateBodyMiddleware(completeProfileSchema),
+  asyncHandler(authController.completeProfile),
 );
 
 export default router;

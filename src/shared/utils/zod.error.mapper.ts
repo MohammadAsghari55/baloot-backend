@@ -19,8 +19,6 @@ const errorMessages: Record<string, string> = {
     "This field must be at least 8 characters",
   "String must contain at most 40 character(s)":
     "This field must be at most 40 characters",
-  "String must contain exactly 6 character(s)":
-    "This field must be exactly 6 characters",
 
   //Regex
   "Username can only contain letters, numbers, and underscore (_)":
@@ -33,14 +31,13 @@ const errorMessages: Record<string, string> = {
     "Password must include at least one number",
   "Password must contain at least one special character like @ - $ & !":
     "Password must include at least one special character (e.g. @, -, $, &, !)",
+  "Code must be exactly 6 digits": "Verification code must be exactly 6 digits",
 
   //Refine
   "Passwords do not match": "Passwords do not match",
   "identifier must be at least 5 characters":
     "Username or email must be at least 5 characters",
   "Password is required": "Password is required",
-  "Code must be exactly 6 characters":
-    "Verification code must be exactly 6 characters",
   "Old password is required": "Old password is required",
 
   // Complete Profile

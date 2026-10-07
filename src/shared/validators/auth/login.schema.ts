@@ -9,7 +9,9 @@ export const loginSchema = z.object({
 
   code: z
     .string()
-    .length(6, { message: "Code must be exactly 6 characters" })
+    .regex(/^\d{6}$/, {
+      message: "Code must be exactly 6 digits",
+    })
     .optional(),
 });
 

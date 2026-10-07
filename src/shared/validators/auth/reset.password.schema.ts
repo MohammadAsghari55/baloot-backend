@@ -20,9 +20,9 @@ export const resetPasswordSchema = z
           "Password must contain at least one special character like @ - $ & !",
       }),
     confirmNewPassword: z.string(),
-    code: z
-      .string()
-      .length(6, { message: "Code must be exactly 6 characters" }),
+    code: z.string().regex(/^\d{6}$/, {
+      message: "Code must be exactly 6 digits",
+    }),
   })
   .refine((data) => data.newPassword === data.confirmNewPassword, {
     message: "Passwords do not match",

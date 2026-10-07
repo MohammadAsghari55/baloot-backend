@@ -26,7 +26,7 @@ class ForgetPasswordUseCase {
     );
 
     if (resetCode) {
-      throw AppError.badRequest("TOO_MANY_REQUESTS");
+      throw AppError.fromCode("TOO_MANY_REQUESTS");
     }
 
     const code = this.emailOrchestrationService.generateVerificationCode();
@@ -39,7 +39,7 @@ class ForgetPasswordUseCase {
     );
 
     if (!saveCode) {
-      throw AppError.badRequest("TOO_MANY_REQUESTS");
+      throw AppError.fromCode("TOO_MANY_REQUESTS");
     }
 
     const warning =

@@ -24,7 +24,7 @@ class RegisterAdminUseCase {
       await this.registerAdminService.getPendingAdmin(superAdminId);
 
     if (redisNewAdmin) {
-      throw AppError.fromCode("PENDING_ADMIN_REQUEST_EXISTS");
+      throw AppError.conflict("PENDING_ADMIN_REQUEST_EXISTS");
     }
 
     const existingEmail = await this.userApplicationService.findByEmail(

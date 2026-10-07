@@ -18,7 +18,7 @@ class RefreshTokenUseCase {
 
   async execute(refreshToken: string, userId: string, deviceId: string) {
     if (!refreshToken) {
-      throw AppError.fromCode("INVALID_REFRESH_TOKEN");
+      throw AppError.unauthorized("INVALID_REFRESH_TOKEN");
     }
 
     if (!userId || !deviceId) {

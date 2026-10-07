@@ -37,7 +37,7 @@ class LoginUseCase {
         }
 
         if (!user.isEmailVerified && !code) {
-          throw AppError.fromCode("EMAIL_NOT_VERIFIED");
+          throw AppError.forbidden("EMAIL_NOT_VERIFIED");
         }
 
         if (user.wrongPasswordUntil && user.wrongPasswordUntil > new Date()) {

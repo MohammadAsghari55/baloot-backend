@@ -8,7 +8,6 @@ import IEmailVerificationApplicationService from "../../../domains/user/Interfac
 import IPasswordHistoryApplicationService from "../../../domains/user/Interfaces/ipassword.history.application.service.js";
 import EmailVerification from "../../../domains/user/entities/email.verification.entity.js";
 import UserResponseDto from "../dtos/user.response.dto.js";
-import AppError from "../../../shared/errors/app.error.js";
 
 class RegisterUserUseCase {
   constructor(
@@ -23,10 +22,6 @@ class RegisterUserUseCase {
   ) {}
 
   async execute(dto: RegisterDto) {
-    if (dto.password !== dto.confirmPassword) {
-      throw AppError.validation("PASSWORD_MISMATCH");
-    }
-
     const { user, code, response } =
       await this.transactionManager.runInTransaction(async (client) => {
         const existingEmail = await this.userApplicationService.findByEmail(

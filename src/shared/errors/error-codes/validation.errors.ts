@@ -1,9 +1,4 @@
 export const ValidationErrors = {
-  PASSWORD_MISMATCH: {
-    code: "PASSWORD_MISMATCH",
-    message: "Passwords do not match",
-    status: 400,
-  },
   SAME_PASSWORD: {
     code: "SAME_PASSWORD",
     message: "New password cannot be the same as the old password.",

@@ -100,10 +100,7 @@ class LoginUseCase {
           client,
         );
 
-        if (!user.isEmailVerified) {
-          if (!code) {
-            throw AppError.badRequest("INVALID_VERIFICATION_CODE");
-          }
+        if (!user.isEmailVerified && code) {
           const emailVerification =
             await this.emailVerificationApplicationService.findByUserId(
               user.id,

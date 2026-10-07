@@ -15,10 +15,6 @@ class CompleteProfileUseCase {
   ) {}
 
   async execute(dto: CompleteProfileDto, userId: string) {
-    if (!dto.firstName || !dto.lastName || !dto.address || !dto.phoneNumber) {
-      throw AppError.badRequest("MISSING_REQUIRED_FIELDS");
-    }
-
     const { user, response } = await this.transactionManager.runInTransaction(
       async (client) => {
         const user = await this.userApplicationService.findById(userId, client);

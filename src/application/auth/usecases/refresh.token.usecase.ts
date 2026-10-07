@@ -21,8 +21,8 @@ class RefreshTokenUseCase {
       throw AppError.fromCode("INVALID_REFRESH_TOKEN");
     }
 
-    if (!deviceId) {
-      throw AppError.badRequest("MISSING_DEVICE_ID");
+    if (!userId || !deviceId) {
+      throw AppError.unauthorized("INVALID_ACCESS_TOKEN");
     }
 
     const user = await this.userApplicationService.readById(userId);

@@ -4,11 +4,6 @@ export const ValidationErrors = {
     message: "New password cannot be the same as the old password.",
     status: 400,
   },
-  MISSING_DEVICE_ID: {
-    code: "MISSING_DEVICE_ID",
-    message: "Device ID is required in X-Device-Id header",
-    status: 400,
-  },
   TOO_MANY_REQUESTS: {
     code: "TOO_MANY_REQUESTS",
     message: "Too many requests. Please try again later.",

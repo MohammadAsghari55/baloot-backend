@@ -4,7 +4,12 @@ import config from "../config/env.index.js";
 const logLevel = config.NODE_ENV === "production" ? "info" : "debug";
 
 const format = winston.format.combine(
-  winston.format.timestamp({ format: "YYYY-MM-DD HH:mm:ss" }),
+  winston.format.timestamp({
+    format: () => {
+      const now = new Date();
+      return now.toLocaleString("sv-SE", { timeZone: "Asia/Tehran" });
+    },
+  }),
   winston.format.errors({ stack: true }),
   winston.format.splat(),
   winston.format.json(),

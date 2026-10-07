@@ -3,6 +3,7 @@ import User from "../../domains/user/entities/user.entity.js";
 import IUserRepository from "../../domains/user/repositories/iuser.repository.js";
 import IDatabaseClient from "../../domains/shared/interfaces/idatabase.client.js";
 import DatabaseError from "../../shared/errors/database.error.js";
+import AppError from "../../shared/errors/app.error.js";
 
 interface UserRow {
   id: string;
@@ -318,6 +319,10 @@ class UserPgRepository implements IUserRepository {
       userId,
     ]);
 
+    if (result.rows.length === 0) {
+      throw AppError.notFound("NOT_FOUND");
+    }
+
     return result.rows[0].token_version;
   }
 
@@ -336,6 +341,10 @@ class UserPgRepository implements IUserRepository {
       query,
       [userId],
     );
+
+    if (result.rows.length === 0) {
+      throw AppError.notFound("NOT_FOUND");
+    }
 
     return result.rows[0].wrong_password_number;
   }

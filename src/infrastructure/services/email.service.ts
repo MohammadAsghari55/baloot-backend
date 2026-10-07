@@ -32,6 +32,8 @@ class EmailService implements IEmailService {
   }
 
   async sendVerificationEmail(to: string, code: string): Promise<void> {
+    const expireMinutes = Math.floor(config.EMAIL_EXPIRE_TIME / 60);
+
     await this.transporter.sendMail({
       from: "noreply@baloot.local",
       to,
@@ -43,7 +45,7 @@ class EmailService implements IEmailService {
           <div style="background: #f4f4f4; padding: 20px; text-align: center; font-size: 28px; font-weight: bold; letter-spacing: 4px; border-radius: 8px;">
             ${code}
           </div>
-          <p style="color: #666; font-size: 14px;">This code will expire in 24 hours.</p>
+          <p style="color: #666; font-size: 14px;">This code will expire in ${expireMinutes} minutes.</p>
           <p style="color: #999; font-size: 12px;">If you didn't request this, please ignore this email.</p>
         </div>
       `,

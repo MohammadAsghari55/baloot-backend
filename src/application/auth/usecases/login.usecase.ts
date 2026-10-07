@@ -111,6 +111,10 @@ class LoginUseCase {
             throw AppError.badRequest("INVALID_VERIFICATION_CODE");
           }
 
+          if (emailVerification.expiresAt <= new Date()) {
+            throw AppError.badRequest("INVALID_VERIFICATION_CODE");
+          }
+
           const codeIsMatch = await this.bcryptService.compare(
             code,
             emailVerification.hashedCode,

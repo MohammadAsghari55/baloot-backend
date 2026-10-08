@@ -42,7 +42,7 @@ class VerifyRegisterAdminUseCase {
     }
 
     if (dto.code !== redisNewAdmin.code) {
-      throw AppError.unauthorized("INVALID_CREDENTIALS");
+      throw AppError.badRequest("INVALID_VERIFICATION_CODE");
     }
 
     const { user, code, response } =

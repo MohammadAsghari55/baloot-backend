@@ -9,6 +9,11 @@ export const AuthErrors = {
     message: "Invalid access token",
     status: 401,
   },
+  INVALID_OLD_PASSWORD: {
+    code: "INVALID_OLD_PASSWORD",
+    message: "Old password is incorrect.",
+    status: 401,
+  },
   ACCESS_TOKEN_EXPIRED: {
     code: "ACCESS_TOKEN_EXPIRED",
     message: "Access token has expired",

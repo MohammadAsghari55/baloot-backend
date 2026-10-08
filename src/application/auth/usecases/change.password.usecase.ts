@@ -138,7 +138,7 @@ class ChangePasswordUseCase {
     );
 
     if (!result.success) {
-      throw AppError.unauthorized("INVALID_CREDENTIALS");
+      throw AppError.unauthorized("INVALID_OLD_PASSWORD");
     }
 
     try {

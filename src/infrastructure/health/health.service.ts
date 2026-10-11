@@ -7,7 +7,7 @@ export interface HealthStatus {
   services: {
     db: "ok" | "error";
     redis: "ok" | "error";
-    smtp: "ok" | "error";
+    smtp?: "ok" | "error";
   };
 }
 
@@ -29,7 +29,22 @@ class HealthService {
     }
   }
 
-  async check(): Promise<HealthStatus> {
+  async liveCheck(): Promise<HealthStatus> {
+    const [dbOk, redisOk] = await Promise.all([
+      this.checkWithTimeout(pool.query("SELECT 1"), 3000),
+      this.checkWithTimeout(redisService.ping(), 3000),
+    ]);
+
+    return {
+      status: dbOk && redisOk ? "ok" : "degraded",
+      services: {
+        db: dbOk ? "ok" : "error",
+        redis: redisOk ? "ok" : "error",
+      },
+    };
+  }
+
+  async readyCheck(): Promise<HealthStatus> {
     const [dbOk, redisOk, smtpOk] = await Promise.all([
       this.checkWithTimeout(pool.query("SELECT 1"), 3000),
       this.checkWithTimeout(redisService.ping(), 3000),

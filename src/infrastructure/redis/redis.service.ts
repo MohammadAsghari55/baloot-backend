@@ -153,18 +153,6 @@ class RedisService implements IRedisService {
     }
   }
 
-  async keys(pattern: string): Promise<string[]> {
-    try {
-      return await this.client.keys(pattern);
-    } catch (error) {
-      throw AppError.internalWithOptions("REDIS_OPERATION_FAILED", {
-        message: `Failed to list keys with pattern "${pattern}" in Redis`,
-        cause: error,
-        isPublic: false,
-      });
-    }
-  }
-
   async quit(): Promise<void> {
     try {
       await this.client.quit();

@@ -15,8 +15,6 @@ interface IRedisService {
 
   exists(key: string): Promise<boolean>;
 
-  keys(pattern: string): Promise<string[]>;
-
   quit(): Promise<void>;
 }
 

@@ -12,14 +12,13 @@ import config from "./infrastructure/config/env.index.js";
 
 export const app = express();
 
-app.set("trust proxy", 1);
-
 // ─── Global Middlewares ───
 app.use(cookieParser());
 app.use(express.json());
 
 // ─── Global Rate Limiting (Production) ───
 if (config.NODE_ENV === "production") {
+  app.set("trust proxy", "loopback");
   app.use(globalRateLimiter);
 }
 

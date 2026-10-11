@@ -34,12 +34,13 @@ async function runSeeders(): Promise<void> {
   try {
     for (const file of files) {
       const filePath = path.join(seedsDir, file);
-      logger.info(`Running: ${file}`);
 
-      if (file.startsWith("99-") && config.NODE_ENV !== "development") {
+      if (file.includes(".dev.seed.") && config.NODE_ENV !== "development") {
         logger.info(`Skipping ${file} (NODE_ENV !== development)`);
         continue;
       }
+
+      logger.info(`Running: ${file}`);
 
       const checkResult = await client.query<{ status: string }>(
         `SELECT status FROM seed_history WHERE name = $1`,

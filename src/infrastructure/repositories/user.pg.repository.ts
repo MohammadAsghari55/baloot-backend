@@ -213,7 +213,7 @@ class UserPgRepository implements IUserRepository {
         maxAdmins,
       ]);
 
-      return result.rowCount > 0;
+      return (result.rowCount ?? 0) > 0;
     } catch (error) {
       throw DatabaseError.fromPGError(error);
     }

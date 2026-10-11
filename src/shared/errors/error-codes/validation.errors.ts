@@ -4,11 +4,6 @@ export const ValidationErrors = {
     message: "New password cannot be the same as the old password.",
     status: 400,
   },
-  TOO_MANY_REQUESTS: {
-    code: "TOO_MANY_REQUESTS",
-    message: "Too many requests. Please try again later.",
-    status: 429,
-  },
   CANNOT_REUSE_OLD_PASSWORD: {
     code: "CANNOT_REUSE_OLD_PASSWORD",
     message: "You cannot reuse one of your recent passwords.",

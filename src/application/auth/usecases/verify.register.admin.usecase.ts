@@ -10,6 +10,7 @@ import IRegisterAdminService from "../../../domains/user/Interfaces/iregister.ad
 import EmailVerification from "../../../domains/user/entities/email.verification.entity.js";
 import UserResponseDto from "../dtos/user.response.dto.js";
 import AppError from "../../../shared/errors/app.error.js";
+import { logger } from "../../../infrastructure/logger/winston.index.js";
 
 class VerifyRegisterAdminUseCase {
   constructor(
@@ -105,8 +106,14 @@ class VerifyRegisterAdminUseCase {
         };
       });
 
-    await this.registerAdminService.deletePendingAdmin(superAdminId);
-
+    try {
+      await this.registerAdminService.deletePendingAdmin(superAdminId);
+    } catch (error) {
+      logger.warn("Failed to delete pending admin from Redis", {
+        superAdminId,
+        error,
+      });
+    }
     const warning =
       await this.emailOrchestrationService.sendVerificationEmailWithWarning(
         user.email,

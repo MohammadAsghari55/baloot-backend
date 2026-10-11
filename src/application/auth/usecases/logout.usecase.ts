@@ -13,6 +13,7 @@ class LogoutUseCase {
     private tokenManagementApplicationService: ITokenManagementApplicationService,
     private sessionManagementApplicationService: ISessionManagementApplicationService,
     private sessionService: ISessionService,
+    private readonly refreshTokenExpireTime: number,
   ) {}
 
   async execute(
@@ -42,7 +43,7 @@ class LogoutUseCase {
       await this.sessionService.setVersion(
         userId,
         newTokenVersion,
-        7 * 24 * 60 * 60,
+        this.refreshTokenExpireTime,
       );
     } catch (error) {
       logger.error("Redis sync failed:", error);

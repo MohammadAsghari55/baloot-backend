@@ -3,6 +3,7 @@ import IRefreshTokenRepository from "../../domains/user/repositories/irefresh.to
 import IDatabaseClient from "../../domains/shared/interfaces/idatabase.client.js";
 import DatabaseError from "../../shared/errors/database.error.js";
 import { randomUUID } from "crypto";
+import config from "../config/env.index.js";
 
 interface RefreshTokenRow {
   user_id: string;
@@ -23,10 +24,16 @@ class RefreshTokenPgRepository implements IRefreshTokenRepository {
     const query = `
     INSERT INTO refresh_token (
     id,user_id,token_hash,device_id,expires_at)
-    VALUES ($1, $2, $3, $4, NOW() + INTERVAL '7 days')
+    VALUES ($1, $2, $3, $4, NOW() + make_interval(secs => $5))
     `;
     try {
-      await client.query(query, [randomUUID(), userId, tokenHash, deviceId]);
+      await client.query(query, [
+        randomUUID(),
+        userId,
+        tokenHash,
+        deviceId,
+        config.REFRESH_TOKEN_EXPIRE_TIME,
+      ]);
     } catch (error) {
       throw DatabaseError.fromPGError(error);
     }

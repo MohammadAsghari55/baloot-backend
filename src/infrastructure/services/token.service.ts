@@ -26,7 +26,7 @@ class TokenService implements ITokenService {
       { userId, deviceId, role, accessType },
       config.JWT_ACCESS_SECRET,
       {
-        expiresIn: "15m",
+        expiresIn: config.ACCESS_TOKEN_EXPIRE_TIME,
       },
     );
   }

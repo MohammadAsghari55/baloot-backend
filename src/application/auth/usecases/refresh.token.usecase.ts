@@ -14,6 +14,7 @@ class RefreshTokenUseCase {
     private tokenService: ITokenService,
     private tokenManagementApplicationService: ITokenManagementApplicationService,
     private sessionService: ISessionService,
+    private readonly refreshTokenExpireTime: number,
   ) {}
 
   async execute(refreshToken: string, userId: string, deviceId: string) {
@@ -120,13 +121,13 @@ class RefreshTokenUseCase {
           status: "active",
           version: user.tokenVersion,
         },
-        7 * 24 * 60 * 60,
+        this.refreshTokenExpireTime,
       );
 
       await this.sessionService.setVersion(
         userId,
         user.tokenVersion,
-        7 * 24 * 60 * 60,
+        this.refreshTokenExpireTime,
       );
     } catch (error) {
       logger.error("Redis sync failed after refresh:", error);

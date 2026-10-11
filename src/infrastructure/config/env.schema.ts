@@ -44,6 +44,8 @@ const envSchema = z.object({
     .positive()
     .default(15 * 60),
   GLOBAL_RATE_LIMIT_MAX: z.coerce.number().positive().default(65),
+  ACCESS_TOKEN_EXPIRE_TIME: z.coerce.number().positive().default(900),
+  REFRESH_TOKEN_EXPIRE_TIME: z.coerce.number().positive().default(604800),
 });
 
 export default envSchema;

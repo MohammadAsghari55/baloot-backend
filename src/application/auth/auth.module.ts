@@ -92,6 +92,7 @@ function buildAuthModule() {
     tokenManagementApplicationService,
     emailVerificationApplicationService,
     sessionService,
+    config.REFRESH_TOKEN_EXPIRE_TIME,
   );
 
   const refreshTokenUseCase = new RefreshTokenUseCase(
@@ -100,6 +101,7 @@ function buildAuthModule() {
     tokenService,
     tokenManagementApplicationService,
     sessionService,
+    config.REFRESH_TOKEN_EXPIRE_TIME,
   );
 
   const resendVerificationUseCase = new ResendVerificationUseCase(
@@ -117,6 +119,7 @@ function buildAuthModule() {
     tokenManagementApplicationService,
     sessionManagementApplicationService,
     sessionService,
+    config.REFRESH_TOKEN_EXPIRE_TIME,
   );
 
   const changePasswordUseCase = new ChangePasswordUseCase(

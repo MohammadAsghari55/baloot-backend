@@ -20,6 +20,7 @@ class LoginUseCase {
     private tokenManagementApplicationService: ITokenManagementApplicationService,
     private emailVerificationApplicationService: IEmailVerificationApplicationService,
     private sessionService: ISessionService,
+    private readonly refreshTokenExpireTime: number,
   ) {}
 
   async execute(dto: LoginDto, deviceId: string) {
@@ -176,13 +177,13 @@ class LoginUseCase {
           status: "active",
           version: result.version,
         },
-        7 * 24 * 60 * 60,
+        this.refreshTokenExpireTime,
       );
 
       await this.sessionService.setVersion(
         result.user.id,
         result.version,
-        7 * 24 * 60 * 60,
+        this.refreshTokenExpireTime,
       );
     } catch (error) {
       logger.error("Redis sync failed after login:", error);

@@ -10,11 +10,6 @@ export async function seed(client: PoolClient): Promise<void> {
   const adminEmail = config.ADMIN_EMAIL;
   const adminRole = "super_admin";
 
-  if (!adminPassword) {
-    logger.warn("ADMIN_PASSWORD not set, skipping admin seed.");
-    return;
-  }
-
   const checkResult = await client.query(
     `SELECT id FROM users WHERE username = $1 OR email = $2`,
     [adminUsername, adminEmail],

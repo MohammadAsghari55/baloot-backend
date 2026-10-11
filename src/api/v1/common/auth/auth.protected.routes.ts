@@ -26,7 +26,6 @@ router.post(
 
 router.post(
   "/completeProfile",
-  extractorMiddleware,
   validateBodyMiddleware(completeProfileSchema),
   asyncHandler(authController.completeProfile),
 );

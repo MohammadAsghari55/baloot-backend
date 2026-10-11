@@ -69,10 +69,12 @@ class RefreshTokenUseCase {
           throw AppError.unauthorized("REFRESH_TOKEN_EXPIRED");
         }
 
-        const isEqual = crypto.timingSafeEqual(
-          Buffer.from(hashedRefreshToken),
-          Buffer.from(storedToken.tokenHash),
-        );
+        const hToken = Buffer.from(hashedRefreshToken);
+        const sToken = Buffer.from(storedToken.tokenHash);
+
+        const isEqual =
+          hToken.length === sToken.length &&
+          crypto.timingSafeEqual(hToken, sToken);
 
         if (!isEqual) {
           throw AppError.unauthorized("INVALID_REFRESH_TOKEN");

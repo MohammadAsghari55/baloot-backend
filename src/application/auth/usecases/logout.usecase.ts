@@ -3,6 +3,7 @@ import IUserApplicationService from "../../../domains/user/Interfaces/iuser.appl
 import ITokenManagementApplicationService from "../../../domains/user/Interfaces/itoken.management.application.service.js";
 import ISessionManagementApplicationService from "../../../domains/user/Interfaces/isession.management.application.service.js";
 import ISessionService from "../../../domains/user/Interfaces/isession.service.js";
+import AppError from "../../../shared/errors/app.error.js";
 import { logger } from "../../../infrastructure/logger/winston.index.js";
 
 class LogoutUseCase {
@@ -63,7 +64,14 @@ class LogoutUseCase {
         deviceId,
       );
     } catch (error) {
-      logger.error("Redis sync failed:", error);
+      if (error instanceof AppError && error.code === "SESSION_INACTIVE") {
+        logger.debug("Session already inactive during logout", {
+          userId,
+          deviceId,
+        });
+      } else {
+        logger.error("Redis sync failed during logout:", error);
+      }
     }
   }
 }

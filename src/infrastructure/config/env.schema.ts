@@ -12,7 +12,7 @@ const envSchema = z.object({
   MAX_ADMINS: z.coerce.number().positive().default(1),
 
   SMTP_HOST: z.string().min(1).default("localhost"),
-  SMTP_PORT: z.coerce.number().positive().default(1025),
+  SMTP_PORT: z.coerce.number().positive().default(3025),
   SMTP_USER: z.string().optional(),
   SMTP_PASS: z.string().optional(),
   SMTP_SECURE: z.preprocess((val) => {

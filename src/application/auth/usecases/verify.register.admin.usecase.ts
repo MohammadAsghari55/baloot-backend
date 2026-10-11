@@ -41,6 +41,12 @@ class VerifyRegisterAdminUseCase {
       throw AppError.notFound("NO_PENDING_REQUEST");
     }
 
+    // The admin verification code is intentionally stored in plaintext in Redis.
+    // Reachability requires an authenticated super_admin session, who could
+    // register admins directly. Hashing would require code rotation on every
+    // resend and additional rate limiting, adding complexity without a
+    // meaningful security gain.
+
     if (!this.bcryptService.safeCompare(dto.code, redisNewAdmin.code)) {
       throw AppError.badRequest("INVALID_VERIFICATION_CODE");
     }

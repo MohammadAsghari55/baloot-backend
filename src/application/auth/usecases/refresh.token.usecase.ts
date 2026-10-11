@@ -1,16 +1,17 @@
 import ITransactionManager from "../../../shared/interfaces/itransaction.manager.js";
 import IUserApplicationService from "../../../domains/user/Interfaces/iuser.application.service.js";
+import IBcryptService from "../../../domains/user/Interfaces/ibcrypt.service.js";
 import ITokenService from "../../../domains/user/Interfaces/itoken.service.js";
 import ITokenManagementApplicationService from "../../../domains/user/Interfaces/itoken.management.application.service.js";
 import ISessionService from "../../../domains/user/Interfaces/isession.service.js";
 import AppError from "../../../shared/errors/app.error.js";
-import crypto from "crypto";
 import { logger } from "../../../infrastructure/logger/winston.index.js";
 
 class RefreshTokenUseCase {
   constructor(
     private transactionManager: ITransactionManager,
     private userApplicationService: IUserApplicationService,
+    private bcryptService: IBcryptService,
     private tokenService: ITokenService,
     private tokenManagementApplicationService: ITokenManagementApplicationService,
     private sessionService: ISessionService,
@@ -70,12 +71,10 @@ class RefreshTokenUseCase {
           throw AppError.unauthorized("REFRESH_TOKEN_EXPIRED");
         }
 
-        const hToken = Buffer.from(hashedRefreshToken);
-        const sToken = Buffer.from(storedToken.tokenHash);
-
-        const isEqual =
-          hToken.length === sToken.length &&
-          crypto.timingSafeEqual(hToken, sToken);
+        const isEqual = this.bcryptService.safeCompare(
+          hashedRefreshToken,
+          storedToken.tokenHash,
+        );
 
         if (!isEqual) {
           throw AppError.unauthorized("INVALID_REFRESH_TOKEN");

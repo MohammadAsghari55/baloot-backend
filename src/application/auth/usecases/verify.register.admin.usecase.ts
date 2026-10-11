@@ -41,7 +41,7 @@ class VerifyRegisterAdminUseCase {
       throw AppError.notFound("NO_PENDING_REQUEST");
     }
 
-    if (dto.code !== redisNewAdmin.code) {
+    if (!this.bcryptService.safeCompare(dto.code, redisNewAdmin.code)) {
       throw AppError.badRequest("INVALID_VERIFICATION_CODE");
     }
 

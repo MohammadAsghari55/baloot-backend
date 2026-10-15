@@ -30,7 +30,7 @@ class RefreshTokenUseCase {
     const user = await this.userApplicationService.readById(userId);
 
     if (!user) {
-      throw AppError.notFound("NOT_FOUND");
+      throw AppError.unauthorized("INVALID_REFRESH_TOKEN");
     }
 
     const accessType = user.isProfileCompleted ? "full" : "limited";

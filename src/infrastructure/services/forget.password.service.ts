@@ -10,7 +10,7 @@ class ForgetPasswordService implements IForgetPasswordService {
     return `forget-password:${userId}`;
   }
 
-  private readonly TTL = config.EXPIRE_TIME;
+  private readonly TTL = config.EMAIL_EXPIRE_TIME;
 
   async saveResetCode(userId: string, hashedCode: string): Promise<boolean> {
     const key = this.getKey(userId);

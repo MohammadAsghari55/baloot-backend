@@ -64,7 +64,7 @@ function buildAuthModule() {
     passwordHistoryApplicationService,
     registerAdminService,
     config.MAX_ADMINS,
-    config.EXPIRE_TIME * 1000,
+    config.EMAIL_EXPIRE_TIME * 1000,
   );
 
   const resendAdminVerificationUseCase = new ResendAdminVerificationUseCase(
@@ -81,7 +81,7 @@ function buildAuthModule() {
     emailOrchestrationService,
     emailVerificationApplicationService,
     passwordHistoryApplicationService,
-    config.EXPIRE_TIME * 1000,
+    config.EMAIL_EXPIRE_TIME * 1000,
   );
 
   const loginUseCase = new LoginUseCase(
@@ -111,7 +111,7 @@ function buildAuthModule() {
     bcryptService,
     emailOrchestrationService,
     emailVerificationApplicationService,
-    config.EXPIRE_TIME * 1000,
+    config.EMAIL_EXPIRE_TIME * 1000,
   );
 
   const logoutUseCase = new LogoutUseCase(

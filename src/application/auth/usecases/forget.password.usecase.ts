@@ -18,7 +18,7 @@ class ForgetPasswordUseCase {
     );
 
     if (!userInfo) {
-      throw AppError.unauthorized("INVALID_CREDENTIALS");
+      return undefined;
     }
 
     const resetCode = await this.forgetPasswordService.getResetCode(

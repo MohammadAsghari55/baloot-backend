@@ -9,4 +9,9 @@ export const GeneralErrors = {
     message: "Too many requests. Please try again later.",
     status: 429,
   },
+  INTERNAL_ERROR: {
+    code: "INTERNAL_ERROR",
+    message: "Something went wrong",
+    status: 500,
+  },
 } as const;

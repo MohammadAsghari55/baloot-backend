@@ -14,4 +14,14 @@ export const ValidationErrors = {
     message: "Profile is already completed.",
     status: 400,
   },
+  VALIDATION_ERROR: {
+    code: "VALIDATION_ERROR",
+    message: "Validation failed",
+    status: 400,
+  },
+  INVALID_JSON: {
+    code: "INVALID_JSON",
+    message: "Invalid JSON in request body",
+    status: 400,
+  },
 } as const;

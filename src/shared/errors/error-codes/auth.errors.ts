@@ -70,4 +70,9 @@ export const AuthErrors = {
     message: "Profile is not complete. Please complete your profile first.",
     status: 403,
   },
+  ACCOUNT_LOCKED: {
+    code: "ACCOUNT_LOCKED",
+    message: "Account is temporarily locked due to too many failed attempts.",
+    status: 403,
+  },
 } as const;

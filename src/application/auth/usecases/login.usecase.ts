@@ -51,21 +51,6 @@ class LoginUseCase {
           throw ErrorFactory.accountLocked(remainingMinutes);
         }
 
-        const existingToken =
-          await this.tokenManagementApplicationService.findTokenByDeviceIdAndUserId(
-            user.id,
-            deviceId,
-            client,
-          );
-
-        if (existingToken && existingToken.expiresAt > new Date()) {
-          await this.tokenManagementApplicationService.revokeByDeviceId(
-            user.id,
-            deviceId,
-            client,
-          );
-        }
-
         const passwordIsMatch = await this.bcryptService.compare(
           password,
           user.passwordHash,
@@ -94,6 +79,21 @@ class LoginUseCase {
           );
 
           throw ErrorFactory.accountLocked(15);
+        }
+
+        const existingToken =
+          await this.tokenManagementApplicationService.findTokenByDeviceIdAndUserId(
+            user.id,
+            deviceId,
+            client,
+          );
+
+        if (existingToken && existingToken.expiresAt > new Date()) {
+          await this.tokenManagementApplicationService.revokeByDeviceId(
+            user.id,
+            deviceId,
+            client,
+          );
         }
 
         await this.userApplicationService.resetWrongPasswordNumber(

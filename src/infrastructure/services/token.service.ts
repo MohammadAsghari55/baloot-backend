@@ -4,14 +4,9 @@ import ITokenService from "../../domains/user/Interfaces/itoken.service.js";
 import config from "../config/env.index.js";
 
 class TokenService implements ITokenService {
-  private readonly REFRESH_HASH_SECRET = crypto
-    .createHash("sha256")
-    .update(config.JWT_ACCESS_SECRET + "refresh-hash")
-    .digest("hex");
-
   hashRefreshToken(refreshToken: string): string {
     return crypto
-      .createHmac("sha256", this.REFRESH_HASH_SECRET)
+      .createHmac("sha256", config.JWT_REFRESH_SECRET)
       .update(refreshToken)
       .digest("hex");
   }

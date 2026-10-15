@@ -34,15 +34,14 @@ const envSchema = z.object({
 
   ADMIN_REGISTER_EXPIRE_TIME: z.coerce.number().positive().default(3600),
 
-  EXPIRE_TIME: z.coerce
-    .number()
-    .positive()
-    .default(15 * 60),
-
   EMAIL_EXPIRE_TIME: z.coerce
     .number()
     .positive()
     .default(15 * 60),
+
+  ACCESS_TOKEN_EXPIRE_TIME: z.coerce.number().positive().default(900),
+
+  REFRESH_TOKEN_EXPIRE_TIME: z.coerce.number().positive().default(604800),
 
   REDIS_HOST: z.string().min(1).default("localhost"),
 
@@ -68,10 +67,6 @@ const envSchema = z.object({
     .default(15 * 60),
 
   GLOBAL_RATE_LIMIT_MAX: z.coerce.number().positive().default(65),
-
-  ACCESS_TOKEN_EXPIRE_TIME: z.coerce.number().positive().default(900),
-
-  REFRESH_TOKEN_EXPIRE_TIME: z.coerce.number().positive().default(604800),
 });
 
 export default envSchema;

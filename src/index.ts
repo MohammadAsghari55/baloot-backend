@@ -8,7 +8,7 @@ const PORT = config.PORT;
 const server = app.listen(PORT, () => {
   logger.info(`Server running on port ${PORT}`);
 
-  if (config.NODE_ENV === "production") {
+  if (config.NODE_ENV !== "test") {
     cleanExpiredAndRevokedTokens();
   }
 });

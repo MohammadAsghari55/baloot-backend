@@ -138,15 +138,16 @@ POST        /resendCode             Resend verification code using user identifi
 POST        /refresh                Rotate refresh token & issue new JWT access token           extractorMiddleware
 POST        /forgetPassword         Request password reset verification code                    Body Validation
 POST        /resetPassword          Reset password using valid verification code                Body Validation
-POST        /completeProfile        Complete identity profile during initial onboarding         extractorMiddleware
+
 
 🛡️ Protected Auth Routes (/api/v1/auth)
 ○ Router-Level Guards: router.use(extractorMiddleware), router.use(AccessCheckerMiddleware)
 
 Method      Endpoint                Description                                                 Access / Middleware
-------      -----------------       -------------------------------------------------------     -------------------
+------      -----------------       -------------------------------------------------------     -----------------------------------------
 POST        /logout                 Revoke active session for the requesting device             Authenticated
-POST        /changePassword         Change user password with historical check validation       fullAccessGuardMiddleware
+POST        /changePassword         Change user password with historical check validation       Authenticated + fullAccessGuardMiddleware
+POST        /completeProfile        Complete identity profile during initial onboarding         Authenticated
 
 👑 Admin Protected Routes (/api/v1/admin)
 ○ Router-Level Guards: router.use(extractorMiddleware), router.use(AccessCheckerMiddleware)

@@ -39,6 +39,7 @@ function errorMiddleware(
         message,
         code: err.code,
         statusCode: err.statusCode,
+        ...(err.details && { details: err.details }),
       },
     });
   }

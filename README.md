@@ -105,7 +105,7 @@ Identity & Authentication
 ○ Automated brute-force lockout: Accounts temporarily locked upon reaching maximum failed login threshold.
 
 Session & Security Policies
-○ Device-Aware Session Guards: Enforces unique active refresh tokens per physical device using PostgreSQL Partial Unique Indexes (WHERE revoked_at IS NULL).
+○ Device-Aware Session Guards: Enforces unique active refresh tokens per browser session using PostgreSQL Partial Unique Indexes (WHERE revoked_at IS NULL).
 
 ○ Historical Password Protection: Stores password hash history to prevent reuse during password updates.
 

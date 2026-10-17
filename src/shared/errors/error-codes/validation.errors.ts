@@ -24,4 +24,10 @@ export const ValidationErrors = {
     message: "Invalid JSON in request body",
     status: 400,
   },
+  PASSWORD_NOT_ALLOWED: {
+    code: "PASSWORD_NOT_ALLOWED",
+    message:
+      "The chosen password is not allowed. Please choose a different one.",
+    status: 400,
+  },
 } as const;

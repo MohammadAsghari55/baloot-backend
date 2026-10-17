@@ -66,6 +66,23 @@ class ResetPasswordUseCase {
           throw AppError.notFound("NOT_FOUND");
         }
 
+        const recentPasswords =
+          await this.passwordHistoryApplicationService.findRecentByUserId(
+            user.id,
+            3,
+            client,
+          );
+
+        for (const password of recentPasswords) {
+          const isReused = await this.bcryptService.compare(
+            dto.newPassword,
+            password.passwordHash,
+          );
+          if (isReused) {
+            throw AppError.badRequest("PASSWORD_NOT_ALLOWED");
+          }
+        }
+
         const hashedPassword = await this.bcryptService.hash(dto.newPassword);
 
         await this.userApplicationService.updatePassword(

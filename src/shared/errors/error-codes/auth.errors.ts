@@ -12,7 +12,7 @@ export const AuthErrors = {
   INVALID_OLD_PASSWORD: {
     code: "INVALID_OLD_PASSWORD",
     message: "Old password is incorrect.",
-    status: 401,
+    status: 400,
   },
   ACCESS_TOKEN_EXPIRED: {
     code: "ACCESS_TOKEN_EXPIRED",

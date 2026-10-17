@@ -88,7 +88,7 @@ class LoginUseCase {
             client,
           );
 
-        if (existingToken && existingToken.expiresAt > new Date()) {
+        if (existingToken) {
           await this.tokenManagementApplicationService.revokeByDeviceId(
             user.id,
             deviceId,

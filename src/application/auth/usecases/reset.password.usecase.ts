@@ -4,7 +4,6 @@ import IUserApplicationService from "../../../domains/user/Interfaces/iuser.appl
 import IBcryptService from "../../../domains/user/Interfaces/ibcrypt.service.js";
 import IEmailOrchestrationService from "../../../domains/user/Interfaces/iemail.orchestration.service.js";
 import ITokenManagementApplicationService from "../../../domains/user/Interfaces/itoken.management.application.service.js";
-import IPasswordHistoryApplicationService from "../../../domains/user/Interfaces/ipassword.history.application.service.js";
 import ISessionService from "../../../domains/user/Interfaces/isession.service.js";
 import IForgetPasswordService from "../../../domains/user/Interfaces/iforget.password.service.js";
 import AppError from "../../../shared/errors/app.error.js";
@@ -17,7 +16,6 @@ class ResetPasswordUseCase {
     private bcryptService: IBcryptService,
     private emailOrchestrationService: IEmailOrchestrationService,
     private tokenManagementApplicationService: ITokenManagementApplicationService,
-    private passwordHistoryApplicationService: IPasswordHistoryApplicationService,
     private sessionService: ISessionService,
     private forgetPasswordService: IForgetPasswordService,
   ) {}
@@ -67,7 +65,7 @@ class ResetPasswordUseCase {
         }
 
         const recentPasswords =
-          await this.passwordHistoryApplicationService.findRecentByUserId(
+          await this.userApplicationService.findRecentPasswordsByUserId(
             user.id,
             3,
             client,
@@ -93,16 +91,13 @@ class ResetPasswordUseCase {
           client,
         );
 
-        await this.passwordHistoryApplicationService.save(
+        await this.userApplicationService.savePassword(
           user.id,
           hashedPassword,
           client,
         );
 
-        await this.passwordHistoryApplicationService.pruneHistory(
-          user.id,
-          client,
-        );
+        await this.userApplicationService.prunePasswordHistory(user.id, client);
 
         await this.tokenManagementApplicationService.revokeAllByUserId(
           user.id,

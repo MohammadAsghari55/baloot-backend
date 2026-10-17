@@ -1,4 +1,5 @@
 import User from "../../../domains/user/entities/user.entity.js";
+import PasswordHistory from "../../../domains/user/entities/password.history.entity.js";
 import IDatabaseClient from "../../../domains/shared/interfaces/idatabase.client.js";
 import IUserApplicationService from "../../../domains/user/Interfaces/iuser.application.service.js";
 import IUserRepository from "../../../domains/user/repositories/iuser.repository.js";
@@ -129,6 +130,33 @@ class UserApplicationService implements IUserApplicationService {
     client: IDatabaseClient,
   ): Promise<void> {
     await this.userRepository.setWrongPasswordUntil(userId, until, client);
+  }
+
+  async findRecentPasswordsByUserId(
+    userId: string,
+    limit: number,
+    client: IDatabaseClient,
+  ): Promise<PasswordHistory[]> {
+    return this.userRepository.findRecentPasswordsByUserId(
+      userId,
+      limit,
+      client,
+    );
+  }
+
+  async savePassword(
+    userId: string,
+    passwordHash: string,
+    client: IDatabaseClient,
+  ): Promise<void> {
+    return this.userRepository.savePassword(userId, passwordHash, client);
+  }
+
+  async prunePasswordHistory(
+    userId: string,
+    client: IDatabaseClient,
+  ): Promise<void> {
+    return this.userRepository.prunePasswordHistory(userId, client);
   }
 }
 

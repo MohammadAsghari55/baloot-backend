@@ -14,7 +14,6 @@ import {
 import {
   emailOrchestrationService,
   emailVerificationApplicationService,
-  passwordHistoryApplicationService,
   sessionManagementApplicationService,
   tokenManagementApplicationService,
   userApplicationService,
@@ -61,7 +60,6 @@ function buildAuthModule() {
     bcryptService,
     emailOrchestrationService,
     emailVerificationApplicationService,
-    passwordHistoryApplicationService,
     registerAdminService,
     config.MAX_ADMINS,
     config.EMAIL_EXPIRE_TIME * 1000,
@@ -80,7 +78,6 @@ function buildAuthModule() {
     bcryptService,
     emailOrchestrationService,
     emailVerificationApplicationService,
-    passwordHistoryApplicationService,
     config.EMAIL_EXPIRE_TIME * 1000,
   );
 
@@ -129,7 +126,6 @@ function buildAuthModule() {
     bcryptService,
     emailOrchestrationService,
     tokenManagementApplicationService,
-    passwordHistoryApplicationService,
     sessionService,
   );
 
@@ -146,7 +142,6 @@ function buildAuthModule() {
     bcryptService,
     emailOrchestrationService,
     tokenManagementApplicationService,
-    passwordHistoryApplicationService,
     sessionService,
     forgetPasswordService,
   );

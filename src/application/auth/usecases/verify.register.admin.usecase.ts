@@ -5,7 +5,6 @@ import IUserApplicationService from "../../../domains/user/Interfaces/iuser.appl
 import IBcryptService from "../../../domains/user/Interfaces/ibcrypt.service.js";
 import IEmailOrchestrationService from "../../../domains/user/Interfaces/iemail.orchestration.service.js";
 import IEmailVerificationApplicationService from "../../../domains/user/Interfaces/iemail.verification.application.service.js";
-import IPasswordHistoryApplicationService from "../../../domains/user/Interfaces/ipassword.history.application.service.js";
 import IRegisterAdminService from "../../../domains/user/Interfaces/iregister.admin.service.js";
 import EmailVerification from "../../../domains/user/entities/email.verification.entity.js";
 import UserResponseDto from "../dtos/user.response.dto.js";
@@ -20,7 +19,6 @@ class VerifyRegisterAdminUseCase {
     private bcryptService: IBcryptService,
     private emailOrchestrationService: IEmailOrchestrationService,
     private emailVerificationApplicationService: IEmailVerificationApplicationService,
-    private passwordHistoryApplicationService: IPasswordHistoryApplicationService,
     private registerAdminService: IRegisterAdminService,
     private readonly maxAdmins: number,
     private readonly expireTimeMs: number,
@@ -86,7 +84,7 @@ class VerifyRegisterAdminUseCase {
           client,
         );
 
-        await this.passwordHistoryApplicationService.save(
+        await this.userApplicationService.savePassword(
           user.id,
           redisNewAdmin.passwordHash,
           client,

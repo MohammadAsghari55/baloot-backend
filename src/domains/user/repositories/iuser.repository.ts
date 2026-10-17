@@ -1,5 +1,7 @@
 import IDatabaseClient from "../../shared/interfaces/idatabase.client.js";
 import User from "../entities/user.entity.js";
+import PasswordHistory from "../entities/password.history.entity.js";
+
 interface IUserRepository {
   findByEmail(email: string): Promise<User | null>;
 
@@ -76,6 +78,20 @@ interface IUserRepository {
     until: Date,
     client: IDatabaseClient,
   ): Promise<void>;
+
+  findRecentPasswordsByUserId(
+    userId: string,
+    limit: number,
+    client: IDatabaseClient,
+  ): Promise<PasswordHistory[]>;
+
+  savePassword(
+    userId: string,
+    passwordHash: string,
+    client: IDatabaseClient,
+  ): Promise<void>;
+
+  prunePasswordHistory(userId: string, client: IDatabaseClient): Promise<void>;
 }
 
 export default IUserRepository;

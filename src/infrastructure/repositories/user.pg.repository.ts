@@ -1,5 +1,6 @@
 import { Pool } from "pg";
 import User from "../../domains/user/entities/user.entity.js";
+import PasswordHistory from "../../domains/user/entities/password.history.entity.js";
 import IUserRepository from "../../domains/user/repositories/iuser.repository.js";
 import IDatabaseClient from "../../domains/shared/interfaces/idatabase.client.js";
 import DatabaseError from "../../shared/errors/database.error.js";
@@ -26,6 +27,13 @@ interface UserRow {
   token_version: number;
   created_at: Date;
   updated_at: Date;
+}
+
+interface PasswordHistoryRow {
+  id: string;
+  user_id: string;
+  password_hash: string;
+  created_at: Date;
 }
 
 class UserPgRepository implements IUserRepository {
@@ -374,6 +382,62 @@ class UserPgRepository implements IUserRepository {
     `;
 
     await client.query(query, [until, userId]);
+  }
+
+  async findRecentPasswordsByUserId(
+    userId: string,
+    limit: number,
+    client: IDatabaseClient,
+  ): Promise<PasswordHistory[]> {
+    const query = `
+    SELECT * FROM password_history 
+    WHERE user_id = $1 
+    ORDER BY created_at DESC 
+    LIMIT $2`;
+
+    const result = await client.query<PasswordHistoryRow>(query, [
+      userId,
+      limit,
+    ]);
+
+    return result.rows.map((row) => PasswordHistory.fromDB(row));
+  }
+
+  async savePassword(
+    userId: string,
+    passwordHash: string,
+    client: IDatabaseClient,
+  ): Promise<void> {
+    const query = `
+      INSERT INTO password_history (user_id, password_hash)
+      VALUES ($1, $2)
+    `;
+    try {
+      await client.query(query, [userId, passwordHash]);
+    } catch (error) {
+      throw DatabaseError.fromPGError(error);
+    }
+  }
+
+  async prunePasswordHistory(
+    userId: string,
+    client: IDatabaseClient,
+  ): Promise<void> {
+    const query = `
+      DELETE FROM password_history 
+      WHERE user_id = $1 
+      AND id NOT IN (
+        SELECT id FROM password_history 
+        WHERE user_id = $1 
+        ORDER BY created_at DESC 
+        LIMIT 3
+      )
+    `;
+    try {
+      await client.query(query, [userId]);
+    } catch (error) {
+      throw DatabaseError.fromPGError(error);
+    }
   }
 }
 

@@ -38,7 +38,9 @@ async function runMigrations() {
 
       const fullPath = path.join(migrationsDir, file);
       const sql = fs.readFileSync(fullPath, "utf-8");
-      const upMatch = sql.match(/-- UP\r?\n([\s\S]*?)\r?\n-- DOWN/);
+      const upMatch = sql.match(
+        /^-- UP[ \t]*\r?\n([\s\S]*?)\r?\n-- DOWN[ \t]*$/m,
+      );
 
       if (!upMatch) {
         throw new AppError(

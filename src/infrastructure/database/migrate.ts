@@ -51,11 +51,31 @@ async function runMigrations() {
       const upSql = upMatch[1].trim();
 
       logger.info(`Running: ${file}`);
-      await pool.query(upSql);
-      await pool.query(`INSERT INTO migration_history (name) VALUES ($1)`, [
-        file,
-      ]);
-      logger.info(`${file} executed successfully.`);
+
+      const client = await pool.connect();
+
+      try {
+        await client.query("BEGIN");
+
+        await client.query(upSql);
+
+        await client.query(`INSERT INTO migration_history (name) VALUES ($1)`, [
+          file,
+        ]);
+
+        await client.query("COMMIT");
+
+        logger.info(`${file} executed successfully.`);
+      } catch (error) {
+        await client.query("ROLLBACK");
+
+        throw AppError.internalWithOptions("MIGRATION_EXECUTION_FAILED", {
+          message: `Migration failed: ${file}`,
+          cause: error,
+        });
+      } finally {
+        client.release();
+      }
     }
     logger.info("All migrations completed.");
   } catch (err) {

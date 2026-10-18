@@ -16,6 +16,8 @@ class ChangePasswordUseCase {
     private emailOrchestrationService: IEmailOrchestrationService,
     private tokenManagementApplicationService: ITokenManagementApplicationService,
     private sessionService: ISessionService,
+    private readonly refreshTokenExpireTime: number,
+    private readonly passwordChangeLockedTime: number,
   ) {}
 
   async execute(dto: ChangePasswordDto, userId: string): Promise<void> {
@@ -60,7 +62,7 @@ class ChangePasswordUseCase {
           passwordChangeTry++;
           if (passwordChangeTry >= 3) {
             passwordChangeLockedUntil = new Date(
-              Date.now() + 24 * 60 * 60 * 1000,
+              Date.now() + this.passwordChangeLockedTime * 1000,
             );
           }
 
@@ -98,7 +100,9 @@ class ChangePasswordUseCase {
 
         passwordChangeTry = 0;
 
-        passwordChangeLockedUntil = new Date(Date.now() + 24 * 60 * 60 * 1000);
+        passwordChangeLockedUntil = new Date(
+          Date.now() + this.passwordChangeLockedTime * 1000,
+        );
 
         await this.userApplicationService.updatePassword(
           user.id,
@@ -140,7 +144,7 @@ class ChangePasswordUseCase {
       await this.sessionService.setVersion(
         userId,
         result.newVersion,
-        7 * 24 * 60 * 60,
+        this.refreshTokenExpireTime,
       );
     } catch (error) {
       logger.error("Redis version sync failed after password change:", error);

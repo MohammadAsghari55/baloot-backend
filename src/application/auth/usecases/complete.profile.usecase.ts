@@ -12,6 +12,7 @@ class CompleteProfileUseCase {
     private userApplicationService: IUserApplicationService,
     private tokenManagementApplicationService: ITokenManagementApplicationService,
     private sessionService: ISessionService,
+    private readonly refreshTokenExpireTime: number,
   ) {}
 
   async execute(dto: CompleteProfileDto, userId: string) {
@@ -64,7 +65,7 @@ class CompleteProfileUseCase {
       await this.sessionService.setVersion(
         user.id,
         response.newVersion,
-        7 * 24 * 60 * 60,
+        this.refreshTokenExpireTime,
       );
     } catch (error) {
       logger.error(

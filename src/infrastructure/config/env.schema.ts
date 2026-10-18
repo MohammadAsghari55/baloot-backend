@@ -43,6 +43,10 @@ const envSchema = z.object({
 
   REFRESH_TOKEN_EXPIRE_TIME: z.coerce.number().positive().default(604800),
 
+  PASSWORD_CHANGE_LOCKED_TIME: z.coerce.number().positive().default(86400),
+
+  WRONG_PASSWORD_LOCKED_TIME: z.coerce.number().positive().default(900),
+
   REDIS_HOST: z.string().min(1).default("localhost"),
 
   REDIS_PORT: z.coerce.number().positive().default(6379),

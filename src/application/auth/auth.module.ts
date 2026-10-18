@@ -90,6 +90,7 @@ function buildAuthModule() {
     emailVerificationApplicationService,
     sessionService,
     config.REFRESH_TOKEN_EXPIRE_TIME,
+    config.WRONG_PASSWORD_LOCKED_TIME,
   );
 
   const refreshTokenUseCase = new RefreshTokenUseCase(
@@ -127,6 +128,8 @@ function buildAuthModule() {
     emailOrchestrationService,
     tokenManagementApplicationService,
     sessionService,
+    config.REFRESH_TOKEN_EXPIRE_TIME,
+    config.PASSWORD_CHANGE_LOCKED_TIME,
   );
 
   const forgetPasswordUseCase = new ForgetPasswordUseCase(
@@ -144,6 +147,7 @@ function buildAuthModule() {
     tokenManagementApplicationService,
     sessionService,
     forgetPasswordService,
+    config.REFRESH_TOKEN_EXPIRE_TIME,
   );
 
   const completeProfileUseCase = new CompleteProfileUseCase(
@@ -151,6 +155,7 @@ function buildAuthModule() {
     userApplicationService,
     tokenManagementApplicationService,
     sessionService,
+    config.REFRESH_TOKEN_EXPIRE_TIME,
   );
 
   const adminController = new AdminController(

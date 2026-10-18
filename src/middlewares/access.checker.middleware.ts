@@ -9,6 +9,7 @@ const accessCheckerMiddleware = (
   userApplicationService: IUserApplicationService,
   tokenManagementApplicationService: ITokenManagementApplicationService,
   sessionService: ISessionService,
+  refreshTokenExpireTime: number,
 ) => {
   return async (req: Request, res: Response, next: NextFunction) => {
     if (!req.userId || !req.deviceId || !req.role) {
@@ -24,10 +25,12 @@ const accessCheckerMiddleware = (
 
     try {
       session = await sessionService.getSession(req.userId, req.deviceId);
+
       redisVersion = await sessionService.getVersion(req.userId);
     } catch (error) {
       logger.error(
         "Redis read failed in accessCheckerMiddleware, falling back to Postgres:",
+
         error,
       );
     }
@@ -62,13 +65,13 @@ const accessCheckerMiddleware = (
           status: "active",
           version: user.tokenVersion,
         },
-        7 * 24 * 60 * 60,
+        refreshTokenExpireTime,
       );
 
       await sessionService.setVersion(
         req.userId,
         user.tokenVersion,
-        7 * 24 * 60 * 60,
+        refreshTokenExpireTime,
       );
     } catch (error) {
       logger.error(

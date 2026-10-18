@@ -18,6 +18,7 @@ class ResetPasswordUseCase {
     private tokenManagementApplicationService: ITokenManagementApplicationService,
     private sessionService: ISessionService,
     private forgetPasswordService: IForgetPasswordService,
+    private readonly refreshTokenExpireTime: number,
   ) {}
 
   async execute(dto: ResetPasswordDto) {
@@ -121,7 +122,7 @@ class ResetPasswordUseCase {
       await this.sessionService.setVersion(
         user.id,
         response.newVersion,
-        7 * 24 * 60 * 60,
+        this.refreshTokenExpireTime,
       );
     } catch (error) {
       logger.error("Redis version sync failed after password change:", error);

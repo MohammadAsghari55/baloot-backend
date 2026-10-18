@@ -21,6 +21,7 @@ class LoginUseCase {
     private emailVerificationApplicationService: IEmailVerificationApplicationService,
     private sessionService: ISessionService,
     private readonly refreshTokenExpireTime: number,
+    private readonly wrongPasswordLockedTime: number,
   ) {}
 
   async execute(dto: LoginDto, deviceId: string) {
@@ -74,11 +75,13 @@ class LoginUseCase {
 
           await this.userApplicationService.setWrongPasswordUntil(
             user.id,
-            new Date(Date.now() + 15 * 60 * 1000),
+            new Date(Date.now() + this.wrongPasswordLockedTime * 1000),
             client,
           );
 
-          throw ErrorFactory.accountLocked(15);
+          throw ErrorFactory.accountLocked(
+            Math.ceil(this.wrongPasswordLockedTime / 60),
+          );
         }
 
         const existingToken =

@@ -237,3 +237,87 @@
                 message: Too many requests. Please try again later.
                 code: TOO_MANY_REQUESTS
                 statusCode: 429
+
+/api/v1/common/auth/refresh:
+  post:
+    tags:
+      - Auth
+    summary: Rotate refresh token and issue new access token
+    description: |
+      Issues a new pair of access and refresh tokens in exchange for a 
+      valid `refreshToken` cookie.
+
+      **How it works:**
+      1. The existing `refreshToken` cookie is validated against the database.
+      2. The old refresh token is revoked (rotation — one-time use).
+      3. The old token's hash is added to a Redis blacklist (to detect reuse).
+      4. A new access + refresh token pair is issued and set as cookies.
+
+      **Requirements:**
+      - `refreshToken` cookie must be present and valid.
+      - The `accessToken` cookie must be **decodable** (even if expired) — 
+        this is how the server learns the `userId` and `deviceId`. 
+        The access token **does not** need to be valid; refresh exists 
+        precisely to replace an expired access token.
+
+      **Security note:** Refresh tokens are single-use. Attempting to use 
+      an already-rotated token returns `401 INVALID_REFRESH_TOKEN` 
+      (likely a sign of token theft).
+    operationId: refreshToken
+    responses:
+      "200":
+        description: Tokens rotated successfully. New cookies are set.
+        headers:
+          Set-Cookie:
+            description: |
+              Two HttpOnly cookies are overwritten:
+              - `accessToken` (max-age 15 min)
+              - `refreshToken` (max-age 7 days, path `/api/v1/common/auth/refresh`)
+            schema:
+              type: string
+              example: accessToken=eyJhbGc...; HttpOnly; SameSite=Strict
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                success:
+                  type: boolean
+                  example: true
+                message:
+                  type: string
+                  example: Token refreshed successfully
+
+      "401":
+        description: |
+          One of the following refresh-token issues:
+          - `INVALID_REFRESH_TOKEN` — missing, malformed, blacklisted, not in DB, or reused
+          - `REFRESH_TOKEN_EXPIRED` — token exists in DB but its expiry has passed
+          - `INVALID_ACCESS_TOKEN` — access token is missing or cannot be decoded 
+            (so `userId` / `deviceId` are unknown)
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ErrorResponse"
+            examples:
+              invalidRefreshToken:
+                value:
+                  success: false
+                  error:
+                    message: Invalid refresh token
+                    code: INVALID_REFRESH_TOKEN
+                    statusCode: 401
+              refreshTokenExpired:
+                value:
+                  success: false
+                  error:
+                    message: Refresh token has expired
+                    code: REFRESH_TOKEN_EXPIRED
+                    statusCode: 401
+              invalidAccessToken:
+                value:
+                  success: false
+                  error:
+                    message: Invalid access token
+                    code: INVALID_ACCESS_TOKEN
+                    statusCode: 401

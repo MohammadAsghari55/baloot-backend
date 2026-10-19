@@ -1,0 +1,12 @@
+VerifyRegisterRequest:
+  type: object
+  required:
+    - code
+  properties:
+    code:
+      type: string
+      minLength: 6
+      maxLength: 6
+      pattern: "^[0-9]{6}$"
+      description: Code must be exactly 6 characters
+      example: "123456"

@@ -56,7 +56,12 @@
                     message: Invalid email address
 
       "401":
-        description: Invalid access token, expired session, or super admin not found
+        description: |
+          One of the following access token or session issues:
+          - `INVALID_ACCESS_TOKEN`
+          - `ACCESS_TOKEN_EXPIRED`
+          - `VERSION_MISMATCH`
+          - `SESSION_INACTIVE`
         content:
           application/json:
             schema:
@@ -89,13 +94,6 @@
                   error:
                     message: Your session is no longer active. Please log in again.
                     code: SESSION_INACTIVE
-                    statusCode: 401
-              invalidCredentials:
-                value:
-                  success: false
-                  error:
-                    message: Invalid username or password
-                    code: INVALID_CREDENTIALS
                     statusCode: 401
 
       "403":
@@ -153,7 +151,10 @@
                     code: PENDING_ADMIN_REQUEST_EXISTS
                     statusCode: 409
       "429":
-        description: Too many requests (Redis NX failed)
+        description: |
+          Too many requests. Can occur from:
+          - Global rate limit exceeded (65 req / 15 min per IP) — **production only**
+          - Redis NX failed (another pending admin request already exists)
         content:
           application/json:
             schema:
@@ -164,3 +165,280 @@
                 code: TOO_MANY_REQUESTS
                 message: Too many requests. Please try again later.
                 statusCode: 429
+
+/api/v1/adminProtected/verifyRegister:
+  post:
+    tags:
+      - Admin Protected
+    summary: Save a new Admin to DataBase (super_admin only)
+    description: |
+      Save a pending admin to Postgres. 
+
+      **Only users with `super_admin` role can call this endpoint.**
+    operationId: verifyRegisterAdmin
+    security:
+      - cookieAuth: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/VerifyRegisterRequest"
+
+    responses:
+      "201":
+        description: Admin registered successfully, please login
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                success:
+                  type: boolean
+                  example: true
+                message:
+                  type: string
+                  example: Admin registered successfully, please login
+                data:
+                  $ref: "#/components/schemas/UserResponse"
+                warning:
+                  type: string
+                  description: |
+                    Present only if the Verification email could not be sent.
+                  example: "Verification email could not be sent. Please request a new code."
+
+      "400":
+        description: Validation error (Zod)
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ErrorResponse"
+            examples:
+              validationError:
+                value:
+                  success: false
+                  error:
+                    message: Validation failed
+                    code: VALIDATION_ERROR
+                    statusCode: 400
+                    details:
+                      - path: email
+                        message: Invalid email address
+              invalidVerificationCode:
+                value:
+                  success: false
+                  error:
+                    message: The verification code is invalid or expired.
+                    code: INVALID_VERIFICATION_CODE
+                    statusCode: 400
+
+      "401":
+        description: |
+          One of the following access token or session issues:
+          - `INVALID_ACCESS_TOKEN`
+          - `ACCESS_TOKEN_EXPIRED`
+          - `VERSION_MISMATCH`
+          - `SESSION_INACTIVE`
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ErrorResponse"
+            examples:
+              invalidAccessToken:
+                value:
+                  success: false
+                  error:
+                    message: Invalid access token
+                    code: INVALID_ACCESS_TOKEN
+                    statusCode: 401
+              accessTokenExpired:
+                value:
+                  success: false
+                  error:
+                    message: Access token has expired
+                    code: ACCESS_TOKEN_EXPIRED
+                    statusCode: 401
+              versionMismatch:
+                value:
+                  success: false
+                  error:
+                    message: Session version mismatch. Please log in again.
+                    code: VERSION_MISMATCH
+                    statusCode: 401
+              sessionInactive:
+                value:
+                  success: false
+                  error:
+                    message: Your session is no longer active. Please log in again.
+                    code: SESSION_INACTIVE
+                    statusCode: 401
+
+      "403":
+        description: Caller is not a super_admin, or admin limit reached
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ErrorResponse"
+            examples:
+              invalidRole:
+                value:
+                  success: false
+                  error:
+                    message: Invalid role for this endpoint
+                    code: INVALID_ROLE
+                    statusCode: 403
+              maxAdminsExceeded:
+                value:
+                  success: false
+                  error:
+                    message: Maximum number of admins reached
+                    code: MAX_ADMINS_EXCEEDED
+                    statusCode: 403
+
+      "404":
+        description: No pending admin registration request exists
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ErrorResponse"
+            example:
+              success: false
+              error:
+                message: No pending admin registration request found.
+                code: NO_PENDING_REQUEST
+                statusCode: 404
+      "409":
+        description: Email or username was taken between register and verify
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ErrorResponse"
+            examples:
+              emailExists:
+                value:
+                  success: false
+                  error:
+                    message: Email already exists
+                    code: EMAIL_EXISTS
+                    statusCode: 409
+              usernameExists:
+                value:
+                  success: false
+                  error:
+                    message: Username already taken
+                    code: USERNAME_EXISTS
+                    statusCode: 409
+
+/api/v1/adminProtected/resendCode:
+  post:
+    tags:
+      - Admin Protected
+    summary: Resend admin verification code (super_admin only)
+    description: |
+      Resends the verification code to the super admin's email 
+      for the currently pending admin registration.
+
+      **Only users with `super_admin` role can call this endpoint.**
+
+      **No request body is required** — the pending admin is 
+      retrieved from Redis using the super admin's ID.
+    operationId: resendAdminVerificationCode
+    security:
+      - cookieAuth: []
+    responses:
+      "200":
+        description: Verification code resent successfully
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                success:
+                  type: boolean
+                  example: true
+                message:
+                  type: string
+                  example: Verification code resent successfully.
+                warning:
+                  type: string
+                  description: |
+                    Present only if the verification email could not be sent.
+                  example: "Verification email could not be sent. Please request a new code."
+
+      "401":
+        description: |
+          One of the following access token or session issues:
+          - `INVALID_ACCESS_TOKEN`
+          - `ACCESS_TOKEN_EXPIRED`
+          - `VERSION_MISMATCH`
+          - `SESSION_INACTIVE`
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ErrorResponse"
+            examples:
+              invalidAccessToken:
+                value:
+                  success: false
+                  error:
+                    message: Invalid access token
+                    code: INVALID_ACCESS_TOKEN
+                    statusCode: 401
+              accessTokenExpired:
+                value:
+                  success: false
+                  error:
+                    message: Access token has expired
+                    code: ACCESS_TOKEN_EXPIRED
+                    statusCode: 401
+              versionMismatch:
+                value:
+                  success: false
+                  error:
+                    message: Session version mismatch. Please log in again.
+                    code: VERSION_MISMATCH
+                    statusCode: 401
+              sessionInactive:
+                value:
+                  success: false
+                  error:
+                    message: Your session is no longer active. Please log in again.
+                    code: SESSION_INACTIVE
+                    statusCode: 401
+
+      "403":
+        description: Caller is not a super_admin
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ErrorResponse"
+            example:
+              success: false
+              error:
+                message: Invalid role for this endpoint
+                code: INVALID_ROLE
+                statusCode: 403
+
+      "404":
+        description: |
+          Either the super admin user does not exist, or there is 
+          no pending admin registration request in Redis.
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ErrorResponse"
+            examples:
+              notFound:
+                value:
+                  success: false
+                  error:
+                    message: Resource not found
+                    code: NOT_FOUND
+                    statusCode: 404
+              noPendingRequest:
+                value:
+                  success: false
+                  error:
+                    message: No pending admin registration request found.
+                    code: NO_PENDING_REQUEST
+                    statusCode: 404

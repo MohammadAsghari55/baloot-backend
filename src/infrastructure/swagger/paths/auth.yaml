@@ -321,3 +321,83 @@
                     message: Invalid access token
                     code: INVALID_ACCESS_TOKEN
                     statusCode: 401
+
+/api/v1/common/auth/forgetPassword:
+  post:
+    tags:
+      - Auth
+    summary: Request a password reset code
+    description: |
+      Sends a 6-digit password reset code to the user's email.
+
+      **Security (user enumeration prevention):**
+      When a request is accepted, the response is identical regardless of 
+      whether the identifier exists — `200` with the same message. This 
+      prevents attackers from discovering valid usernames or emails through 
+      this endpoint.
+
+      **Note:** `429` may still be returned if a reset code is already active 
+      for an existing identifier. This is a deliberate trade-off between 
+      rate-limiting (preventing inbox spam) and full enumeration resistance.
+    operationId: requestPasswordReset
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/IdentifierRequest"
+
+    responses:
+      "200":
+        description: |
+          The request was accepted. If the identifier exists, a reset code 
+          has been sent to its email. If not, no email is sent — but the 
+          response is identical, preventing user enumeration.
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                success:
+                  type: boolean
+                  example: true
+                message:
+                  type: string
+                  example: Verification code sent successfully
+                warning:
+                  type: string
+                  description: |
+                    Present only if the identifier exists but the email 
+                    could not be delivered.
+                  example: "Verification email could not be sent. Please request a new code."
+
+      "400":
+        description: Request body failed validation
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ErrorResponse"
+            example:
+              success: false
+              error:
+                message: Validation failed
+                code: VALIDATION_ERROR
+                statusCode: 400
+                details:
+                  - path: identifier
+                    message: identifier must be at least 5 characters
+
+      "429":
+        description: |
+          A password reset code is already active for this identifier. 
+          Wait for the existing code to expire before requesting a new one.
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ErrorResponse"
+            example:
+              success: false
+              error:
+                message: Too many requests. Please try again later.
+                code: TOO_MANY_REQUESTS
+                statusCode: 429

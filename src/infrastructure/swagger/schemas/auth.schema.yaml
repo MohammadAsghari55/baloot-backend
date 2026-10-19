@@ -1,0 +1,137 @@
+LoginRequest:
+  type: object
+  required:
+    - identifier
+    - password
+  properties:
+    identifier:
+      type: string
+      minLength: 5
+      description: Username or email address
+      example: user@example.com
+    password:
+      type: string
+      minLength: 8
+      description: Password is required
+      example: StrongPass@123
+    code:
+      type: string
+      minLength: 6
+      maxLength: 6
+      pattern: "^[0-9]{6}$"
+      description: |
+        Optional. Only required when the user's email has not been 
+        verified yet. Must be exactly 6 digits.
+      example: "123456"
+
+IdentifierRequest:
+  type: object
+  required:
+    - identifier
+  properties:
+    identifier:
+      type: string
+      minLength: 5
+      description: Username or email address of the account
+      example: user@example.com
+
+ResetPasswordRequest:
+  type: object
+  required:
+    - identifier
+    - newPassword
+    - confirmNewPassword
+    - code
+  properties:
+    identifier:
+      type: string
+      minLength: 5
+      description: Username or email address of the account
+      example: user@example.com
+    newPassword:
+      type: string
+      minLength: 8
+      description: |
+        Must contain:
+        - At least one uppercase letter
+        - At least one lowercase letter
+        - At least one number
+        - At least one special character (@ - $ & ! ...)
+      example: NewStrongPass@456
+    confirmNewPassword:
+      type: string
+      description: Must match the newPassword field
+      example: NewStrongPass@456
+    code:
+      type: string
+      minLength: 6
+      maxLength: 6
+      pattern: "^[0-9]{6}$"
+      description: The 6-digit code sent to the account's email
+      example: "123456"
+
+ChangePasswordRequest:
+  type: object
+  required:
+    - oldPassword
+    - newPassword
+    - confirmNewPassword
+  properties:
+    oldPassword:
+      type: string
+      minLength: 8
+      description: The current password
+      example: OldStrongPass@123
+    newPassword:
+      type: string
+      minLength: 8
+      description: |
+        Must contain:
+        - At least one uppercase letter
+        - At least one lowercase letter
+        - At least one number
+        - At least one special character (@ - $ & ! ...)
+
+        Must not match any of the last 3 passwords.
+      example: NewStrongPass@456
+    confirmNewPassword:
+      type: string
+      description: Must match the newPassword field
+      example: NewStrongPass@456
+
+CompleteProfileRequest:
+  type: object
+  required:
+    - firstName
+    - lastName
+    - address
+    - phoneNumber
+  properties:
+    firstName:
+      type: string
+      minLength: 3
+      maxLength: 70
+      example: John
+    lastName:
+      type: string
+      minLength: 3
+      maxLength: 70
+      example: Doe
+    address:
+      type: string
+      minLength: 10
+      maxLength: 255
+      example: 123 Main Street, Tehran
+    phoneNumber:
+      type: string
+      minLength: 8
+      maxLength: 40
+      pattern: "^[0-9]+$"
+      description: Must contain only digits
+      example: "09121234567"
+    birthDate:
+      type: string
+      format: date
+      description: |
+        Optional. Format: YYYY-MM-DD
+      example: "1995-05-20"

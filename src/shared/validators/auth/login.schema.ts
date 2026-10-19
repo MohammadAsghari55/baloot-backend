@@ -5,11 +5,11 @@ export const loginSchema = z.object({
     .string()
     .min(5, { message: "identifier must be at least 5 characters" }),
 
-  password: z.string().min(1, { message: "Password is required" }),
+  password: z.string().min(8, { message: "Password is required" }),
 
   code: z
     .string()
-    .regex(/^\d{6}$/, {
+    .regex(/^[0-9]{6}$/, {
       message: "Code must be exactly 6 digits",
     })
     .optional(),

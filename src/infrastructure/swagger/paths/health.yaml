@@ -1,0 +1,128 @@
+/health/live:
+  get:
+    tags:
+      - Health
+    summary: Liveness check
+    description: |
+      Returns the current health status of the API's core dependencies 
+      (**PostgreSQL** and **Redis**). Used by orchestrators and load 
+      balancers to determine whether the process is alive.
+
+      **Note:** `GET /health` (without suffix) is an alias of this endpoint 
+      and returns the exact same response.
+    operationId: healthLive
+    responses:
+      "200":
+        description: All core services are healthy
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                status:
+                  type: string
+                  enum: [ok, degraded]
+                  example: ok
+                services:
+                  type: object
+                  properties:
+                    db:
+                      type: string
+                      enum: [ok, error]
+                      example: ok
+                    redis:
+                      type: string
+                      enum: [ok, error]
+                      example: ok
+
+      "503":
+        description: One or more core services are unreachable
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                status:
+                  type: string
+                  enum: [ok, degraded]
+                  example: degraded
+                services:
+                  type: object
+                  properties:
+                    db:
+                      type: string
+                      enum: [ok, error]
+                      example: error
+                    redis:
+                      type: string
+                      enum: [ok, error]
+                      example: ok
+
+/health/ready:
+  get:
+    tags:
+      - Health
+    summary: Readiness check
+    description: |
+      Returns the current health status of **all** dependencies, including 
+      the SMTP server. Used by orchestrators to determine whether the 
+      instance is ready to accept traffic.
+
+      Unlike `/health/live`, a degraded SMTP connection marks the whole 
+      service as `degraded` — this endpoint should **not** be used for 
+      liveness probes.
+    operationId: healthReady
+    responses:
+      "200":
+        description: All services are healthy
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                status:
+                  type: string
+                  enum: [ok, degraded]
+                  example: ok
+                services:
+                  type: object
+                  properties:
+                    db:
+                      type: string
+                      enum: [ok, error]
+                      example: ok
+                    redis:
+                      type: string
+                      enum: [ok, error]
+                      example: ok
+                    smtp:
+                      type: string
+                      enum: [ok, error]
+                      example: ok
+
+      "503":
+        description: One or more services (including SMTP) are unreachable
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                status:
+                  type: string
+                  enum: [ok, degraded]
+                  example: degraded
+                services:
+                  type: object
+                  properties:
+                    db:
+                      type: string
+                      enum: [ok, error]
+                      example: ok
+                    redis:
+                      type: string
+                      enum: [ok, error]
+                      example: ok
+                    smtp:
+                      type: string
+                      enum: [ok, error]
+                      example: error

@@ -1,0 +1,134 @@
+/api/v1/common/auth/login:
+  post:
+    tags:
+      - Auth
+    summary: Authenticate user and issue JWT tokens
+    description: |
+      Authenticates a user using **username or email** plus password.
+
+      On successful authentication, two HTTP-only cookies are set automatically:
+      - `accessToken` — short-lived JWT (15 minutes)
+      - `refreshToken` — long-lived opaque token (7 days)
+
+      **Email verification during login:**
+      If the user's email is not yet verified, the optional `code` field 
+      must be provided to complete verification during login. Otherwise, 
+      `403 EMAIL_NOT_VERIFIED` is returned.
+
+      **Brute-force protection:**
+      After 3 consecutive wrong password attempts, the account is locked 
+      for 15 minutes. The remaining attempts count is included in the 
+      error message.
+
+      **Note for Swagger UI users:** the cookies are stored by the browser 
+      automatically. All protected endpoints will work immediately after login.
+    operationId: loginUser
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/LoginRequest"
+
+    responses:
+      "200":
+        description: User logged in successfully. Cookies are set.
+        headers:
+          Set-Cookie:
+            description: |
+              Two HttpOnly cookies are set:
+              - `accessToken` (max-age 15 min, path `/`)
+              - `refreshToken` (max-age 7 days, path `/api/v1/common/auth/refresh`)
+            schema:
+              type: string
+              example: accessToken=eyJhbGc...; HttpOnly; SameSite=Strict
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                success:
+                  type: boolean
+                  example: true
+                message:
+                  type: string
+                  example: User logged in successfully
+
+      "400":
+        description: |
+          Either the request body failed validation, or the provided 
+          verification code is invalid/expired.
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ErrorResponse"
+            examples:
+              validationError:
+                value:
+                  success: false
+                  error:
+                    message: Validation failed
+                    code: VALIDATION_ERROR
+                    statusCode: 400
+                    details:
+                      - path: password
+                        message: Password is required
+              invalidVerificationCode:
+                value:
+                  success: false
+                  error:
+                    message: The verification code is invalid or expired.
+                    code: INVALID_VERIFICATION_CODE
+                    statusCode: 400
+
+      "401":
+        description: |
+          Invalid credentials. Either the identifier does not exist, 
+          or the password is wrong.
+
+          When the password is wrong but the account exists, the remaining 
+          attempt count is included in the message.
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ErrorResponse"
+            examples:
+              invalidCredentials:
+                value:
+                  success: false
+                  error:
+                    message: Invalid username or password
+                    code: INVALID_CREDENTIALS
+                    statusCode: 401
+              wrongPasswordWithRemaining:
+                value:
+                  success: false
+                  error:
+                    message: Invalid username or password. 2 attempt(s) remaining.
+                    code: INVALID_CREDENTIALS
+                    statusCode: 401
+
+      "403":
+        description: |
+          Either the email is not verified (and no `code` was provided), 
+          or the account is temporarily locked due to too many failed 
+          password attempts.
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ErrorResponse"
+            examples:
+              emailNotVerified:
+                value:
+                  success: false
+                  error:
+                    message: Email address is not verified. Please provide the verification code.
+                    code: EMAIL_NOT_VERIFIED
+                    statusCode: 403
+              accountLocked:
+                value:
+                  success: false
+                  error:
+                    message: Your account is locked for 15 minute(s).
+                    code: ACCOUNT_LOCKED
+                    statusCode: 403

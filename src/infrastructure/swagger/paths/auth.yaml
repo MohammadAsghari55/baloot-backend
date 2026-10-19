@@ -401,3 +401,125 @@
                 message: Too many requests. Please try again later.
                 code: TOO_MANY_REQUESTS
                 statusCode: 429
+
+/api/v1/common/auth/resetPassword:
+  post:
+    tags:
+      - Auth
+    summary: Reset password using verification code
+    description: |
+      Resets the user's password in exchange for a valid reset code.
+
+      **How it works:**
+      1. The reset code is validated and **immediately consumed** (one-time use).
+      2. The new password is checked against the user's last 3 passwords 
+         to prevent reuse.
+      3. Inside a transaction:
+         - The password hash is updated
+         - The new hash is appended to password history
+         - Password history is pruned to keep only the last 3
+         - All refresh tokens are revoked
+         - The token version is incremented (invalidates all access tokens)
+      4. The new password-change notification email is sent (with warning 
+         if delivery fails).
+
+      **Side effects:**
+      - All existing sessions on all devices are invalidated.
+      - All cookies are cleared by the response.
+      - The user must log in again with the new password.
+
+      **Notes:**
+      - If a reset request exists but its code has already been consumed → `400 RESET_REQUEST_INVALID`
+      - To request a new reset code, use `POST /api/v1/common/auth/forgetPassword` (which enforces `429` while a code is still active)
+    operationId: resetPassword
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ResetPasswordRequest"
+
+    responses:
+      "200":
+        description: |
+          Password reset successfully. All cookies are cleared and all 
+          existing sessions are revoked.
+        headers:
+          Set-Cookie:
+            description: |
+              Both cookies are cleared by setting their max-age to 0:
+              - `accessToken`
+              - `refreshToken`
+            schema:
+              type: string
+              example: accessToken=; Max-Age=0; Path=/
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                success:
+                  type: boolean
+                  example: true
+                message:
+                  type: string
+                  example: Your Password Reset successfully. Please Login Again
+
+      "400":
+        description: |
+          One of the following issues:
+          - `VALIDATION_ERROR` — request body failed schema validation
+          - `INVALID_RESET_CODE` — identifier not found, or reset code missing/expired/invalid
+          - `RESET_REQUEST_INVALID` — code was valid but has already been consumed
+          - `PASSWORD_NOT_ALLOWED` — new password matches one of the last 3 passwords
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ErrorResponse"
+            examples:
+              validationError:
+                value:
+                  success: false
+                  error:
+                    message: Validation failed
+                    code: VALIDATION_ERROR
+                    statusCode: 400
+                    details:
+                      - path: code
+                        message: Code must be exactly 6 digits
+              invalidResetCode:
+                value:
+                  success: false
+                  error:
+                    message: The password reset code is invalid or expired.
+                    code: INVALID_RESET_CODE
+                    statusCode: 400
+              resetRequestInvalid:
+                value:
+                  success: false
+                  error:
+                    message: The reset request is no longer valid. Please start over.
+                    code: RESET_REQUEST_INVALID
+                    statusCode: 400
+              passwordNotAllowed:
+                value:
+                  success: false
+                  error:
+                    message: The chosen password is not allowed. Please choose a different one.
+                    code: PASSWORD_NOT_ALLOWED
+                    statusCode: 400
+
+      "404":
+        description: |
+          User not found. Rare — occurs only if the account is deleted 
+          between the initial identifier lookup and the transaction.
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ErrorResponse"
+            example:
+              success: false
+              error:
+                message: Resource not found
+                code: NOT_FOUND
+                statusCode: 404

@@ -132,3 +132,108 @@
                     message: Your account is locked for 15 minute(s).
                     code: ACCOUNT_LOCKED
                     statusCode: 403
+
+/api/v1/common/auth/resendCode:
+  post:
+    tags:
+      - Auth
+    summary: Resend email verification code
+    description: |
+      Issues a new 6-digit verification code and sends it to the user's 
+      email. Used when the user has registered but has not yet verified 
+      their email (or the previous code has expired).
+
+      **Rate limiting:**
+      If an active (non-expired) verification code already exists for 
+      this user, a new one cannot be requested until the existing code 
+      expires. This prevents spamming a user's inbox.
+
+      **Behavior:**
+      - If the email is already verified → `400 ALREADY_VERIFIED`
+      - If the identifier does not exist → `404 NOT_FOUND`
+      - If an active code exists → `429 TOO_MANY_REQUESTS`
+    operationId: resendVerificationCode
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/IdentifierRequest"
+
+    responses:
+      "200":
+        description: Verification code sent successfully
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                success:
+                  type: boolean
+                  example: true
+                message:
+                  type: string
+                  example: Verification code sent successfully
+                data:
+                  $ref: "#/components/schemas/UserResponse"
+                warning:
+                  type: string
+                  description: |
+                    Present only if the verification email could not be sent.
+                  example: "Verification email could not be sent. Please request a new code."
+
+      "400":
+        description: |
+          Either the request body failed validation, or the email is 
+          already verified.
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ErrorResponse"
+            examples:
+              validationError:
+                value:
+                  success: false
+                  error:
+                    message: Validation failed
+                    code: VALIDATION_ERROR
+                    statusCode: 400
+                    details:
+                      - path: identifier
+                        message: identifier must be at least 5 characters
+              alreadyVerified:
+                value:
+                  success: false
+                  error:
+                    message: Email address is already verified.
+                    code: ALREADY_VERIFIED
+                    statusCode: 400
+
+      "404":
+        description: No user found with the given identifier
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ErrorResponse"
+            example:
+              success: false
+              error:
+                message: Resource not found
+                code: NOT_FOUND
+                statusCode: 404
+
+      "429":
+        description: |
+          An active verification code already exists for this user. 
+          Please wait for the existing code to expire before requesting 
+          a new one.
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ErrorResponse"
+            example:
+              success: false
+              error:
+                message: Too many requests. Please try again later.
+                code: TOO_MANY_REQUESTS
+                statusCode: 429

@@ -77,6 +77,7 @@ export async function setupSwagger(app: Express): Promise<void> {
           tryItOutEnabled: true,
           deepLinking: true,
           requestSnippetsEnabled: true,
+          withCredentials: true,
         },
       }),
     );

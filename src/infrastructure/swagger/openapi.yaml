@@ -14,13 +14,15 @@ info:
     All endpoints may return the following errors:
 
     - `400 INVALID_JSON` — Request body is not valid JSON
-    - `429 TOO_MANY_REQUESTS` — Rate limit exceeded (65 requests per 15 minutes per IP)
+    - `400 VALIDATION_ERROR` — Request body failed schema validation (Zod)
+    - `429 TOO_MANY_REQUESTS` — Rate limit exceeded (65 requests per 15 minutes per IP). **Only in production.**
     - `500 INTERNAL_ERROR` — Unexpected server error
+    - `500 DB_SAVE_FAILED` — Database operation failed (deadlock, connection, etc.)
 
 servers:
   - url: http://localhost:3000
     description: Local development
-  - url: https://api.baloot.com
+  - url: https://asgharidev.ir/baloot
     description: Production (coming soon)
 
 tags:

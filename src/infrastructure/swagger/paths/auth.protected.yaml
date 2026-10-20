@@ -98,3 +98,206 @@
                     message: Your session is no longer active. Please log in again.
                     code: SESSION_INACTIVE
                     statusCode: 401
+
+/api/v1/common/authProtected/changePassword:
+  post:
+    tags:
+      - Auth Protected
+    summary: Change the current user's password
+    description: |
+      Changes the user's password after verifying the current one.
+
+      **Policy:**
+      - The new password must match the password policy.
+      - The new password must not equal the old password (`400 SAME_PASSWORD`).
+      - The new password must not match any of the user's last 3 passwords 
+        (`400 CANNOT_REUSE_OLD_PASSWORD`).
+
+      **Lockout protection:**
+      - After **3 wrong attempts** of the old password, password change is 
+        locked for 24 hours (`429 PASSWORD_CHANGE_LOCKED`).
+      - After a **successful** password change, the user cannot change their 
+        password again for 24 hours (`429 PASSWORD_RECENTLY_CHANGED`).
+
+      **Full-access requirement:**
+      This endpoint requires a **full access token** — users whose profile 
+      is not yet completed (`accessType: "limited"`) must first call 
+      `POST /completeProfile` (`403 PROFILE_INCOMPLETE`).
+
+      **Side effects:**
+      - All refresh tokens are revoked.
+      - The token version is incremented (invalidates all access tokens).
+      - All cookies are cleared — the user must log in again.
+      - A security notification email is sent (with warning if delivery fails).
+    operationId: changePassword
+    security:
+      - cookieAuth: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ChangePasswordRequest"
+
+    responses:
+      "200":
+        description: |
+          Password changed successfully. All cookies are cleared and all 
+          sessions are revoked.
+        headers:
+          Set-Cookie:
+            description: |
+              Both cookies are cleared by setting their max-age to 0:
+              - `accessToken`
+              - `refreshToken`
+            schema:
+              type: string
+              example: accessToken=; Max-Age=0; Path=/
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                success:
+                  type: boolean
+                  example: true
+                message:
+                  type: string
+                  example: Your Password Changed successfully. Please Login Again
+
+      "400":
+        description: |
+          One of the following issues:
+          - `VALIDATION_ERROR` — request body failed schema validation
+          - `SAME_PASSWORD` — new password is identical to the old one
+          - `CANNOT_REUSE_OLD_PASSWORD` — new password matches one of the last 3
+          - `INVALID_OLD_PASSWORD` — the provided current password is wrong
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ErrorResponse"
+            examples:
+              validationError:
+                value:
+                  success: false
+                  error:
+                    message: Validation failed
+                    code: VALIDATION_ERROR
+                    statusCode: 400
+                    details:
+                      - path: confirmNewPassword
+                        message: Passwords do not match
+              samePassword:
+                value:
+                  success: false
+                  error:
+                    message: New password cannot be the same as the old password.
+                    code: SAME_PASSWORD
+                    statusCode: 400
+              cannotReuseOldPassword:
+                value:
+                  success: false
+                  error:
+                    message: You cannot reuse one of your recent passwords.
+                    code: CANNOT_REUSE_OLD_PASSWORD
+                    statusCode: 400
+              invalidOldPassword:
+                value:
+                  success: false
+                  error:
+                    message: Old password is incorrect.
+                    code: INVALID_OLD_PASSWORD
+                    statusCode: 400
+
+      "401":
+        description: |
+          One of the following access token or session issues:
+          - `INVALID_ACCESS_TOKEN`
+          - `ACCESS_TOKEN_EXPIRED`
+          - `VERSION_MISMATCH`
+          - `SESSION_INACTIVE`
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ErrorResponse"
+            examples:
+              invalidAccessToken:
+                value:
+                  success: false
+                  error:
+                    message: Invalid access token
+                    code: INVALID_ACCESS_TOKEN
+                    statusCode: 401
+              accessTokenExpired:
+                value:
+                  success: false
+                  error:
+                    message: Access token has expired
+                    code: ACCESS_TOKEN_EXPIRED
+                    statusCode: 401
+              versionMismatch:
+                value:
+                  success: false
+                  error:
+                    message: Session version mismatch. Please log in again.
+                    code: VERSION_MISMATCH
+                    statusCode: 401
+              sessionInactive:
+                value:
+                  success: false
+                  error:
+                    message: Your session is no longer active. Please log in again.
+                    code: SESSION_INACTIVE
+                    statusCode: 401
+
+      "403":
+        description: Caller's profile is not yet completed (limited access)
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ErrorResponse"
+            example:
+              success: false
+              error:
+                message: Profile is not complete. Please complete your profile first.
+                code: PROFILE_INCOMPLETE
+                statusCode: 403
+
+      "404":
+        description: |
+          User not found. Rare — occurs only if the account is deleted 
+          between the middleware chain and the transaction.
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ErrorResponse"
+            example:
+              success: false
+              error:
+                message: Resource not found
+                code: NOT_FOUND
+                statusCode: 404
+
+      "429":
+        description: |
+          Either password change is locked due to repeated failures, or 
+          the password was changed too recently.
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ErrorResponse"
+            examples:
+              passwordChangeLocked:
+                value:
+                  success: false
+                  error:
+                    message: Too many failed attempts. Password change is temporarily locked.
+                    code: PASSWORD_CHANGE_LOCKED
+                    statusCode: 429
+              passwordRecentlyChanged:
+                value:
+                  success: false
+                  error:
+                    message: Password was changed recently. Please try again later.
+                    code: PASSWORD_RECENTLY_CHANGED
+                    statusCode: 429

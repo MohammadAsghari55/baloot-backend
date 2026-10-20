@@ -1,0 +1,100 @@
+/api/v1/common/authProtected/logout:
+  post:
+    tags:
+      - Auth Protected
+    summary: Logout the current session (or all sessions)
+    description: |
+      Logs the user out by revoking their refresh token(s) and clearing 
+      both cookies.
+
+      **Behavior:**
+      - **Default:** Logs out only the current device. The refresh token 
+        for this device is revoked, and its Redis session is marked inactive.
+      - **`?all=true`:** Logs out from **all devices**. All refresh tokens 
+        are revoked and the user's token version is incremented, which 
+        immediately invalidates every access token (on all devices).
+
+      **Idempotency:** 
+      Calling logout on a device that is already logged out succeeds silently.
+
+      **Note:** After logout, the browser cookies are cleared automatically.
+    operationId: logoutUser
+    security:
+      - cookieAuth: []
+    parameters:
+      - name: all
+        in: query
+        required: false
+        schema:
+          type: boolean
+          default: false
+        description: |
+          If `true`, logs out from all devices. Must be exactly the string 
+          `"true"` (the server compares strictly against `"true"`).
+    responses:
+      "200":
+        description: Logout succeeded
+        headers:
+          Set-Cookie:
+            description: |
+              Both cookies are cleared by setting their max-age to 0:
+              - `accessToken`
+              - `refreshToken`
+            schema:
+              type: string
+              example: accessToken=; Max-Age=0; Path=/
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                success:
+                  type: boolean
+                  example: true
+                message:
+                  type: string
+                  enum:
+                    - Logged out successfully
+                    - Logged out from all devices
+                  example: Logged out successfully
+
+      "401":
+        description: |
+          One of the following access token or session issues:
+          - `INVALID_ACCESS_TOKEN`
+          - `ACCESS_TOKEN_EXPIRED`
+          - `VERSION_MISMATCH`
+          - `SESSION_INACTIVE`
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ErrorResponse"
+            examples:
+              invalidAccessToken:
+                value:
+                  success: false
+                  error:
+                    message: Invalid access token
+                    code: INVALID_ACCESS_TOKEN
+                    statusCode: 401
+              accessTokenExpired:
+                value:
+                  success: false
+                  error:
+                    message: Access token has expired
+                    code: ACCESS_TOKEN_EXPIRED
+                    statusCode: 401
+              versionMismatch:
+                value:
+                  success: false
+                  error:
+                    message: Session version mismatch. Please log in again.
+                    code: VERSION_MISMATCH
+                    statusCode: 401
+              sessionInactive:
+                value:
+                  success: false
+                  error:
+                    message: Your session is no longer active. Please log in again.
+                    code: SESSION_INACTIVE
+                    statusCode: 401

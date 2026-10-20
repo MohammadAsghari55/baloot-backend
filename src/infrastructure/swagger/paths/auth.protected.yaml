@@ -301,3 +301,141 @@
                     message: Password was changed recently. Please try again later.
                     code: PASSWORD_RECENTLY_CHANGED
                     statusCode: 429
+
+/api/v1/common/authProtected/completeProfile:
+  post:
+    tags:
+      - Auth Protected
+    summary: Complete the user's profile during onboarding
+    description: |
+      Completes the user's profile by providing the required personal 
+      information. Once completed, the account is upgraded to **full access**.
+
+      **Access level:**
+      Unlike `changePassword`, this endpoint accepts **limited access** 
+      tokens — this is the endpoint that upgrades a limited user to full.
+
+      **Side effects:**
+      - The profile is marked as completed (`is_profile_completed = true`).
+      - All refresh tokens are revoked.
+      - The token version is incremented (invalidates all access tokens).
+      - All cookies are cleared — the user must log in again to receive 
+        a full access token.
+    operationId: completeProfile
+    security:
+      - cookieAuth: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/CompleteProfileRequest"
+
+    responses:
+      "200":
+        description: |
+          Profile completed successfully. All cookies are cleared and all 
+          sessions are revoked.
+        headers:
+          Set-Cookie:
+            description: |
+              Both cookies are cleared by setting their max-age to 0:
+              - `accessToken`
+              - `refreshToken`
+            schema:
+              type: string
+              example: accessToken=; Max-Age=0; Path=/
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                success:
+                  type: boolean
+                  example: true
+                message:
+                  type: string
+                  example: Your Profile completed successfully. Please Login Again
+
+      "400":
+        description: |
+          Either the request body failed validation, or the profile has 
+          already been completed.
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ErrorResponse"
+            examples:
+              validationError:
+                value:
+                  success: false
+                  error:
+                    message: Validation failed
+                    code: VALIDATION_ERROR
+                    statusCode: 400
+                    details:
+                      - path: phoneNumber
+                        message: Phone number must contain only digits
+              profileAlreadyCompleted:
+                value:
+                  success: false
+                  error:
+                    message: Profile is already completed.
+                    code: PROFILE_ALREADY_COMPLETED
+                    statusCode: 400
+
+      "401":
+        description: |
+          One of the following access token or session issues:
+          - `INVALID_ACCESS_TOKEN`
+          - `ACCESS_TOKEN_EXPIRED`
+          - `VERSION_MISMATCH`
+          - `SESSION_INACTIVE`
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ErrorResponse"
+            examples:
+              invalidAccessToken:
+                value:
+                  success: false
+                  error:
+                    message: Invalid access token
+                    code: INVALID_ACCESS_TOKEN
+                    statusCode: 401
+              accessTokenExpired:
+                value:
+                  success: false
+                  error:
+                    message: Access token has expired
+                    code: ACCESS_TOKEN_EXPIRED
+                    statusCode: 401
+              versionMismatch:
+                value:
+                  success: false
+                  error:
+                    message: Session version mismatch. Please log in again.
+                    code: VERSION_MISMATCH
+                    statusCode: 401
+              sessionInactive:
+                value:
+                  success: false
+                  error:
+                    message: Your session is no longer active. Please log in again.
+                    code: SESSION_INACTIVE
+                    statusCode: 401
+
+      "404":
+        description: |
+          User not found. Rare — occurs only if the account is deleted 
+          between the middleware chain and the transaction.
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ErrorResponse"
+            example:
+              success: false
+              error:
+                message: Resource not found
+                code: NOT_FOUND
+                statusCode: 404

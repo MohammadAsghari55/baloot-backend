@@ -30,6 +30,7 @@ async function runSeeders(): Promise<void> {
   logger.info(`Found ${files.length} seed files. Starting...`);
 
   const client = await pool.connect();
+  let failedCount = 0;
 
   try {
     for (const file of files) {
@@ -72,10 +73,14 @@ async function runSeeders(): Promise<void> {
 
         if (!module.seed) {
           logger.warn(`${file} does not export a "seed" function.`);
+
           await client.query(
             `UPDATE seed_history SET status = 'failed' WHERE name = $1`,
             [file],
           );
+
+          failedCount++;
+
           continue;
         }
 
@@ -91,21 +96,31 @@ async function runSeeders(): Promise<void> {
         logger.info(`${file} completed successfully.`);
       } catch (error) {
         await client.query("ROLLBACK");
+
         logger.error(`${file} failed:`, error);
 
         await client.query(
           `UPDATE seed_history SET status = 'failed' WHERE name = $1`,
           [file],
         );
+        failedCount++;
       }
     }
 
-    logger.info("All seeders processed.");
+    if (failedCount > 0) {
+      logger.error(`Seeding finished with ${failedCount} failure(s).`);
+
+      process.exitCode = 1;
+    } else {
+      logger.info("All seeders processed.");
+    }
   } catch (error) {
     logger.error("❌ Seeding process failed:", error);
-    process.exit(1);
+
+    process.exitCode = 1;
   } finally {
     client.release();
+
     await pool.end();
   }
 }

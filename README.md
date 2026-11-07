@@ -129,7 +129,7 @@ Logging & Scheduler         Winston / Node-Cron         Winston v3.19 for logs, 
 ----------------------      ----------------------      ------------------------------------------------------
 
 📡 6. Milestone 1 API Endpoint Reference
-🔐 Public Auth Routes (/api/v1/auth)
+🔐 Public Auth Routes (/api/v1/common/auth)
 
 Method      Endpoint                Description                                                 Access / Middleware
 ------      -----------------       -------------------------------------------------------     -------------------
@@ -140,7 +140,7 @@ POST        /forgetPassword         Request password reset verification code    
 POST        /resetPassword          Reset password using valid verification code                Body Validation
 
 
-🛡️ Protected Auth Routes (/api/v1/auth)
+🛡️ Protected Auth Routes (/api/v1/common/authProtected)
 ○ Router-Level Guards: router.use(extractorMiddleware), router.use(AccessCheckerMiddleware)
 
 Method      Endpoint                Description                                                 Access / Middleware
@@ -149,7 +149,7 @@ POST        /logout                 Revoke active session for the requesting dev
 POST        /changePassword         Change user password with historical check validation       Authenticated + fullAccessGuardMiddleware
 POST        /completeProfile        Complete identity profile during initial onboarding         Authenticated
 
-👑 Admin Protected Routes (/api/v1/admin)
+👑 Admin Protected Routes (/api/v1/adminProtected)
 ○ Router-Level Guards: router.use(extractorMiddleware), router.use(AccessCheckerMiddleware)
 
 Method      Endpoint                Description                                                 Access / Middleware
@@ -164,11 +164,13 @@ Method      Endpoint                Description                                 
 ------      -----------------       -------------------------------------------------------     -------------------
 POST        /register               Register a new customer user account                        Body Validation
 
-🛠️ System Health Routes (/api/health)
+🛠️ System Health Routes (/health)
 
 Method      Endpoint                Description                                                 Access / Middleware
 ------      -----------------       -------------------------------------------------------     -------------------
-GET         /                       Check API, PostgreSQL, and Redis connections status         Public
+GET         /health                 Alias for /health/live (DB + Redis only)                    Public
+GET         /health/live            Liveness check (DB + Redis only)                            Public
+GET         /health/ready           Readiness check (DB + Redis + SMTP)                         Public
 
 🚀 7. Getting Started & Execution Commands
 

@@ -31,9 +31,7 @@ class ForgetPasswordService implements IForgetPasswordService {
 
   async getResetCode(userId: string): Promise<ResetPasswordData | null> {
     const key = this.getKey(userId);
-    const data = await this.redisService.get<string>(key);
-    if (!data) return null;
-    return JSON.parse(data) as ResetPasswordData;
+    return this.redisService.get<ResetPasswordData>(key);
   }
 
   async deleteResetCode(userId: string): Promise<boolean> {

@@ -37,9 +37,7 @@ class RegisterAdminService implements IRegisterAdminService {
     superAdminId: string,
   ): Promise<PendingAdminData | null> {
     const key = this.getKey(superAdminId);
-    const data = await this.redisService.get<string>(key);
-    if (!data) return null;
-    return JSON.parse(data) as PendingAdminData;
+    return this.redisService.get<PendingAdminData>(key);
   }
 
   async deletePendingAdmin(superAdminId: string): Promise<void> {

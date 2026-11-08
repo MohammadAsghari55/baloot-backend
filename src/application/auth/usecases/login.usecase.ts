@@ -7,6 +7,7 @@ import ITokenService from "../../../domains/user/Interfaces/itoken.service.js";
 import ITokenManagementApplicationService from "../../../domains/user/Interfaces/itoken.management.application.service.js";
 import IEmailVerificationApplicationService from "../../../domains/user/Interfaces/iemail.verification.application.service.js";
 import ISessionService from "../../../domains/user/Interfaces/isession.service.js";
+import User from "../../../domains/user/entities/user.entity.js";
 import ErrorFactory from "../../../shared/errors/error.factory.js";
 import AppError from "../../../shared/errors/app.error.js";
 import { logger } from "../../../infrastructure/logger/winston.index.js";
@@ -27,76 +28,49 @@ class LoginUseCase {
   async execute(dto: LoginDto, deviceId: string) {
     const { identifier, password, code } = dto;
 
-    const result = await this.transactionManager.runInTransaction(
-      async (client) => {
-        const user = await this.userApplicationService.findByIdentifier(
-          identifier,
-          client,
+    let pendingError: AppError | null = null;
+
+    let authenticatedUser: User | null = null;
+
+    await this.transactionManager.runInTransaction(async (client) => {
+      const user = await this.userApplicationService.findByIdentifier(
+        identifier,
+        client,
+      );
+
+      if (!user) {
+        throw AppError.unauthorized("INVALID_CREDENTIALS");
+      }
+
+      if (!user.isEmailVerified && !code) {
+        throw AppError.forbidden("EMAIL_NOT_VERIFIED");
+      }
+
+      if (user.wrongPasswordUntil && user.wrongPasswordUntil > new Date()) {
+        const remainingSeconds = Math.floor(
+          (user.wrongPasswordUntil.getTime() - Date.now()) / 1000,
         );
 
-        if (!user) {
-          throw AppError.unauthorized("INVALID_CREDENTIALS");
-        }
+        const remainingMinutes = Math.ceil(remainingSeconds / 60);
 
-        if (!user.isEmailVerified && !code) {
-          throw AppError.forbidden("EMAIL_NOT_VERIFIED");
-        }
+        throw ErrorFactory.accountLocked(remainingMinutes);
+      }
 
-        if (user.wrongPasswordUntil && user.wrongPasswordUntil > new Date()) {
-          const remainingSeconds = Math.floor(
-            (user.wrongPasswordUntil.getTime() - Date.now()) / 1000,
-          );
+      const passwordIsMatch = await this.bcryptService.compare(
+        password,
+        user.passwordHash,
+      );
 
-          const remainingMinutes = Math.ceil(remainingSeconds / 60);
-
-          throw ErrorFactory.accountLocked(remainingMinutes);
-        }
-
-        const passwordIsMatch = await this.bcryptService.compare(
-          password,
-          user.passwordHash,
-        );
-
-        if (!passwordIsMatch) {
-          const tryCounter =
-            await this.userApplicationService.incrementWrongPasswordNumber(
-              user.id,
-              client,
-            );
-
-          if (tryCounter < 3) {
-            throw ErrorFactory.invalidCredentials(3 - tryCounter);
-          }
-
-          await this.userApplicationService.resetWrongPasswordNumber(
+      if (!passwordIsMatch) {
+        const tryCounter =
+          await this.userApplicationService.incrementWrongPasswordNumber(
             user.id,
             client,
           );
 
-          await this.userApplicationService.setWrongPasswordUntil(
-            user.id,
-            new Date(Date.now() + this.wrongPasswordLockedTime * 1000),
-            client,
-          );
-
-          throw ErrorFactory.accountLocked(
-            Math.ceil(this.wrongPasswordLockedTime / 60),
-          );
-        }
-
-        const existingToken =
-          await this.tokenManagementApplicationService.findTokenByDeviceIdAndUserId(
-            user.id,
-            deviceId,
-            client,
-          );
-
-        if (existingToken) {
-          await this.tokenManagementApplicationService.revokeByDeviceId(
-            user.id,
-            deviceId,
-            client,
-          );
+        if (tryCounter < 3) {
+          pendingError = ErrorFactory.invalidCredentials(3 - tryCounter);
+          return;
         }
 
         await this.userApplicationService.resetWrongPasswordNumber(
@@ -104,10 +78,81 @@ class LoginUseCase {
           client,
         );
 
-        if (!user.isEmailVerified && code) {
+        await this.userApplicationService.setWrongPasswordUntil(
+          user.id,
+          new Date(Date.now() + this.wrongPasswordLockedTime * 1000),
+          client,
+        );
+
+        pendingError = ErrorFactory.accountLocked(
+          Math.ceil(this.wrongPasswordLockedTime / 60),
+        );
+        return;
+      }
+
+      authenticatedUser = user;
+    });
+
+    if (pendingError) {
+      throw pendingError;
+    }
+
+    const result = await this.transactionManager.runInTransaction(
+      async (client) => {
+        if (!authenticatedUser) {
+          throw AppError.internal("INTERNAL_ERROR");
+        }
+
+        const freshUser = await this.userApplicationService.findByIdentifier(
+          identifier,
+          client,
+        );
+
+        if (!freshUser) {
+          throw AppError.unauthorized("INVALID_CREDENTIALS");
+        }
+
+        if (freshUser.passwordHash !== authenticatedUser.passwordHash) {
+          throw AppError.unauthorized("INVALID_CREDENTIALS");
+        }
+
+        if (
+          freshUser.wrongPasswordUntil &&
+          freshUser.wrongPasswordUntil > new Date()
+        ) {
+          const remainingSeconds = Math.floor(
+            (freshUser.wrongPasswordUntil.getTime() - Date.now()) / 1000,
+          );
+
+          const remainingMinutes = Math.ceil(remainingSeconds / 60);
+
+          throw ErrorFactory.accountLocked(remainingMinutes);
+        }
+
+        const existingToken =
+          await this.tokenManagementApplicationService.findTokenByDeviceIdAndUserId(
+            freshUser.id,
+            deviceId,
+            client,
+          );
+
+        if (existingToken) {
+          await this.tokenManagementApplicationService.revokeByDeviceId(
+            freshUser.id,
+            deviceId,
+            client,
+          );
+        }
+
+        await this.userApplicationService.resetWrongPasswordNumber(
+          freshUser.id,
+          client,
+        );
+
+        if (!freshUser.isEmailVerified && code) {
           const emailVerification =
             await this.emailVerificationApplicationService.findByUserId(
-              user.id,
+              freshUser.id,
               client,
             );
 
@@ -129,13 +174,13 @@ class LoginUseCase {
           }
 
           await this.userApplicationService.updateEmailVerified(
-            user.id,
+            freshUser.id,
             true,
             client,
           );
 
           await this.emailVerificationApplicationService.delete(
-            user.id,
+            freshUser.id,
             client,
           );
         }
@@ -144,26 +189,26 @@ class LoginUseCase {
           deviceId = randomUUID();
         }
 
-        const version = user.tokenVersion;
+        const version = freshUser.tokenVersion;
 
-        const accessType = user.isProfileCompleted ? "full" : "limited";
+        const accessType = freshUser.isProfileCompleted ? "full" : "limited";
 
         const tokens = await this.tokenService.generateTokenPair(
-          user.id,
+          freshUser.id,
           deviceId,
-          user.role,
+          freshUser.role,
           accessType,
         );
 
         await this.tokenManagementApplicationService.saveToken(
           tokens.hashedRefreshToken,
-          user.id,
+          freshUser.id,
           deviceId,
           client,
         );
 
         return {
-          user,
+          freshUser,
           deviceId,
           version,
           accessToken: tokens.accessToken,
@@ -174,7 +219,7 @@ class LoginUseCase {
 
     try {
       await this.sessionService.setSession(
-        result.user.id,
+        result.freshUser.id,
         result.deviceId,
         {
           status: "active",
@@ -184,7 +229,7 @@ class LoginUseCase {
       );
 
       await this.sessionService.setVersion(
-        result.user.id,
+        result.freshUser.id,
         result.version,
         this.refreshTokenExpireTime,
       );

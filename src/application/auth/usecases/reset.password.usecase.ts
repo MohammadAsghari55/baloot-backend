@@ -22,7 +22,7 @@ class ResetPasswordUseCase {
   ) {}
 
   async execute(dto: ResetPasswordDto) {
-    const userInfo = await this.userApplicationService.readByIdentifier(
+    const userInfo = await this.userApplicationService.readMinimalUser(
       dto.identifier,
     );
 

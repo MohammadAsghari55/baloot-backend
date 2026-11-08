@@ -39,36 +39,6 @@ interface PasswordHistoryRow {
 class UserPgRepository implements IUserRepository {
   constructor(private readonly pool: Pool) {}
 
-  async findByEmail(email: string): Promise<User | null> {
-    const query = `
-    SELECT * FROM users 
-    WHERE email = $1
-    `;
-
-    const result = await this.pool.query<UserRow>(query, [email]);
-
-    if (result.rows.length === 0) return null;
-
-    const row = result.rows[0];
-
-    return User.fromDB(row);
-  }
-
-  async findByUsername(username: string): Promise<User | null> {
-    const query = `
-    SELECT * FROM users 
-    WHERE username = $1
-    `;
-
-    const result = await this.pool.query<UserRow>(query, [username]);
-
-    if (result.rows.length === 0) return null;
-
-    const row = result.rows[0];
-
-    return User.fromDB(row);
-  }
-
   async findByIdentifier(
     identifier: string,
     client: IDatabaseClient,
@@ -88,14 +58,15 @@ class UserPgRepository implements IUserRepository {
     return User.fromDB(result.rows[0]);
   }
 
-  async readByIdentifier(
+  async readMinimalUser(
     identifier: string,
   ): Promise<Pick<User, "id" | "email"> | null> {
     const isEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(identifier);
 
     const query = `
     SELECT id, email FROM users 
-    WHERE ${isEmail ? "email" : "username"} = $1`;
+    WHERE ${isEmail ? "email" : "username"} = $1
+    `;
 
     const result = await this.pool.query<{ id: string; email: string }>(query, [
       identifier,
@@ -104,6 +75,21 @@ class UserPgRepository implements IUserRepository {
     if (result.rows.length === 0) return null;
 
     return result.rows[0];
+  }
+
+  async readByIdentifier(identifier: string): Promise<User | null> {
+    const isEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(identifier);
+
+    const query = `
+    SELECT * FROM users
+    WHERE ${isEmail ? "email" : "username"} = $1
+    `;
+
+    const result = await this.pool.query<UserRow>(query, [identifier]);
+
+    if (result.rows.length === 0) return null;
+
+    return User.fromDB(result.rows[0]);
   }
 
   async findById(

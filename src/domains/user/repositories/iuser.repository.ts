@@ -3,18 +3,16 @@ import User from "../entities/user.entity.js";
 import PasswordHistory from "../entities/password.history.entity.js";
 
 interface IUserRepository {
-  findByEmail(email: string): Promise<User | null>;
-
-  findByUsername(username: string): Promise<User | null>;
-
   findByIdentifier(
     identifier: string,
     client: IDatabaseClient,
   ): Promise<User | null>;
 
-  readByIdentifier(
+  readMinimalUser(
     identifier: string,
   ): Promise<Pick<User, "id" | "email"> | null>;
+
+  readByIdentifier(identifier: string): Promise<User | null>;
 
   findById(userId: string, client: IDatabaseClient): Promise<User | null>;
 

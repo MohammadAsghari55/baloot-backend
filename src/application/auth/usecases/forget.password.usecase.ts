@@ -13,7 +13,7 @@ class ForgetPasswordUseCase {
     private forgetPasswordService: IForgetPasswordService,
   ) {}
   async execute(dto: IdentifierDto) {
-    const userInfo = await this.userApplicationService.readByIdentifier(
+    const userInfo = await this.userApplicationService.readMinimalUser(
       dto.identifier,
     );
 

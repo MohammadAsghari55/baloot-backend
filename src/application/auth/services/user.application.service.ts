@@ -7,14 +7,6 @@ import IUserRepository from "../../../domains/user/repositories/iuser.repository
 class UserApplicationService implements IUserApplicationService {
   constructor(private userRepository: IUserRepository) {}
 
-  async findByEmail(email: string): Promise<User | null> {
-    return this.userRepository.findByEmail(email);
-  }
-
-  async findByUsername(username: string): Promise<User | null> {
-    return this.userRepository.findByUsername(username);
-  }
-
   async findByIdentifier(
     identifier: string,
     client: IDatabaseClient,
@@ -22,9 +14,13 @@ class UserApplicationService implements IUserApplicationService {
     return this.userRepository.findByIdentifier(identifier, client);
   }
 
-  async readByIdentifier(
+  async readMinimalUser(
     identifier: string,
   ): Promise<Pick<User, "id" | "email"> | null> {
+    return this.userRepository.readMinimalUser(identifier);
+  }
+
+  async readByIdentifier(identifier: string): Promise<User | null> {
     return this.userRepository.readByIdentifier(identifier);
   }
 

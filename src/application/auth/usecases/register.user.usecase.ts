@@ -22,12 +22,11 @@ class RegisterUserUseCase {
   async execute(dto: RegisterDto) {
     const { user, code, response } =
       await this.transactionManager.runInTransaction(async (client) => {
-        const existingEmail = await this.userApplicationService.findByEmail(
-          dto.email,
-        );
+        const existingEmail =
+          await this.userApplicationService.readByIdentifier(dto.email);
 
         const existingUsername =
-          await this.userApplicationService.findByUsername(dto.username);
+          await this.userApplicationService.readByIdentifier(dto.username);
 
         await this.userDomainService.checkUniqueness(
           existingEmail,

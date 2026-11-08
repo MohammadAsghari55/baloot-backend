@@ -27,11 +27,11 @@ class RegisterAdminUseCase {
       throw AppError.conflict("PENDING_ADMIN_REQUEST_EXISTS");
     }
 
-    const existingEmail = await this.userApplicationService.findByEmail(
+    const existingEmail = await this.userApplicationService.readByIdentifier(
       dto.email,
     );
 
-    const existingUsername = await this.userApplicationService.findByUsername(
+    const existingUsername = await this.userApplicationService.readByIdentifier(
       dto.username,
     );
 
@@ -40,9 +40,9 @@ class RegisterAdminUseCase {
       existingUsername,
     );
 
-    const user = await this.userApplicationService.readById(superAdminId);
+    const superAdmin = await this.userApplicationService.readById(superAdminId);
 
-    if (!user) {
+    if (!superAdmin) {
       throw AppError.notFound("NOT_FOUND");
     }
 
@@ -68,7 +68,7 @@ class RegisterAdminUseCase {
 
     const warning =
       await this.emailOrchestrationService.sendVerificationEmailWithWarning(
-        user.email,
+        superAdmin.email,
         superAdminCreationCode,
       );
 

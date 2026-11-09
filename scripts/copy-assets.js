@@ -23,4 +23,9 @@ copyDir(
   path.join(process.cwd(), "dist/infrastructure/database/migrations"),
 );
 
-console.log("Migration files copied to dist successfully");
+copyDir(
+  path.join(process.cwd(), "src/infrastructure/swagger"),
+  path.join(process.cwd(), "dist/infrastructure/swagger"),
+);
+
+console.log("Static assets copied to dist successfully");

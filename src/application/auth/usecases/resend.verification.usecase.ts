@@ -5,7 +5,6 @@ import IBcryptService from "../../../domains/user/Interfaces/ibcrypt.service.js"
 import IEmailOrchestrationService from "../../../domains/user/Interfaces/iemail.orchestration.service.js";
 import IEmailVerificationApplicationService from "../../../domains/user/Interfaces/iemail.verification.application.service.js";
 import EmailVerification from "../../../domains/user/entities/email.verification.entity.js";
-import UserResponseDto from "../dtos/user.response.dto.js";
 import AppError from "../../../shared/errors/app.error.js";
 
 class ResendVerificationUseCase {
@@ -19,19 +18,19 @@ class ResendVerificationUseCase {
   ) {}
 
   async execute(dto: IdentifierDto) {
-    const { user, code, response } =
-      await this.transactionManager.runInTransaction(async (client) => {
+    const result = await this.transactionManager.runInTransaction(
+      async (client) => {
         const user = await this.userApplicationService.findByIdentifier(
           dto.identifier,
           client,
         );
 
         if (!user) {
-          throw AppError.notFound("NOT_FOUND");
+          return { user: null, code: null };
         }
 
         if (user.isEmailVerified) {
-          throw AppError.badRequest("ALREADY_VERIFIED");
+          return { user: null, code: null };
         }
 
         const existEmail =
@@ -69,27 +68,23 @@ class ResendVerificationUseCase {
           client,
         );
 
-        const userDto: UserResponseDto = {
-          id: user.id,
-          email: user.email,
-          username: user.username,
-          role: user.role,
-        };
-
         return {
           user,
           code: newCode,
-          response: userDto,
         };
-      });
+      },
+    );
 
+    if (!result.user || !result.code) {
+      return { warning: undefined };
+    }
     const warning =
       await this.emailOrchestrationService.sendVerificationEmailWithWarning(
-        user.email,
-        code,
+        result.user.email,
+        result.code,
       );
 
-    return { response, warning };
+    return { warning };
   }
 }
 

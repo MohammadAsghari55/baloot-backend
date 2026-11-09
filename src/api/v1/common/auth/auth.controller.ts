@@ -56,15 +56,12 @@ class AuthController {
   async resendCode(req: Request, res: Response) {
     const result = await this.resendVerificationUseCase.execute(req.body);
 
-    const responseBody = {
+    res.status(200).json({
       success: true,
       message: "Verification code sent successfully",
-      data: result.response,
 
       ...(result.warning && { warning: result.warning }),
-    };
-
-    res.status(200).json(responseBody);
+    });
   }
 
   async changePassword(req: Request, res: Response) {

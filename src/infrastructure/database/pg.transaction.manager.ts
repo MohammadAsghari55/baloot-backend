@@ -1,7 +1,7 @@
 import { Pool } from "pg";
 import IDatabaseClient from "../../domains/shared/interfaces/idatabase.client.js";
 import PgDatabaseClient from "./pg.database.client.js";
-import ITransactionManager from "../../shared/interfaces/itransaction.manager.js";
+import ITransactionManager from "../../shared/Interfaces/itransaction.manager.js";
 
 class PgTransactionManager implements ITransactionManager {
   constructor(private pool: Pool) {}

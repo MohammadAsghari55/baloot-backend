@@ -1,4 +1,4 @@
-import ITransactionManager from "../../../shared/interfaces/itransaction.manager.js";
+import ITransactionManager from "../../../shared/Interfaces/itransaction.manager.js";
 import IUserApplicationService from "../../../domains/user/Interfaces/iuser.application.service.js";
 import ITokenManagementApplicationService from "../../../domains/user/Interfaces/itoken.management.application.service.js";
 import ISessionManagementApplicationService from "../../../domains/user/Interfaces/isession.management.application.service.js";

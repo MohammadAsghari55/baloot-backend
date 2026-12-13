@@ -1,5 +1,5 @@
 import { RegisterDto } from "../../../shared/validators/auth/register.schema.js";
-import ITransactionManager from "../../../shared/interfaces/itransaction.manager.js";
+import ITransactionManager from "../../../shared/Interfaces/itransaction.manager.js";
 import UserDomainService from "../../../domains/user/services/user.domain.service.js";
 import IUserApplicationService from "../../../domains/user/Interfaces/iuser.application.service.js";
 import IBcryptService from "../../../domains/user/Interfaces/ibcrypt.service.js";

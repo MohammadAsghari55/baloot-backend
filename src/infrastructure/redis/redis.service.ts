@@ -1,5 +1,5 @@
 import { createClient, RedisClientType } from "redis";
-import IRedisService from "../../shared/interfaces/iredis.service.js";
+import IRedisService from "../../shared/Interfaces/iredis.service.js";
 import AppError from "../../shared/errors/app.error.js";
 import config from "../config/env.index.js";
 import { logger } from "../logger/winston.index.js";

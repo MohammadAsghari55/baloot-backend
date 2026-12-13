@@ -1,7 +1,7 @@
 import IDatabaseClient from "../../../domains/shared/interfaces/idatabase.client.js";
 import ITokenManagementApplicationService from "../../../domains/user/Interfaces/itoken.management.application.service.js";
 import IRefreshTokenRepository from "../../../domains/user/repositories/irefresh.token.repository.js";
-import IRedisService from "../../../shared/interfaces/iredis.service.js";
+import IRedisService from "../../../shared/Interfaces/iredis.service.js";
 
 class TokenManagementApplicationService implements ITokenManagementApplicationService {
   constructor(

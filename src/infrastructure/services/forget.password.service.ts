@@ -1,4 +1,4 @@
-import IRedisService from "../../shared/interfaces/iredis.service.js";
+import IRedisService from "../../shared/Interfaces/iredis.service.js";
 import IForgetPasswordService from "../../domains/user/Interfaces/iforget.password.service.js";
 import ResetPasswordData from "../../type/reset.password.types.js";
 import config from "../config/env.index.js";

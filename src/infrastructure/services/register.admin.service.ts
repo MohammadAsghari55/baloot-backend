@@ -1,4 +1,4 @@
-import IRedisService from "../../shared/interfaces/iredis.service.js";
+import IRedisService from "../../shared/Interfaces/iredis.service.js";
 import IRegisterAdminService from "../../domains/user/Interfaces/iregister.admin.service.js";
 import PendingAdminData from "../../type/pending.admin.types.js";
 import config from "../config/env.index.js";

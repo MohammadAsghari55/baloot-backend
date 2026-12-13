@@ -1,5 +1,5 @@
 import ISessionService from "../../domains/user/Interfaces/isession.service.js";
-import IRedisService from "../../shared/interfaces/iredis.service.js";
+import IRedisService from "../../shared/Interfaces/iredis.service.js";
 import SessionData from "../../type/session.types.js";
 
 class SessionService implements ISessionService {

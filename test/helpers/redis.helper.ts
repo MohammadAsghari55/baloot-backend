@@ -52,3 +52,9 @@ export async function closeRedis(): Promise<void> {
     client = null;
   }
 }
+
+export async function getTestRedisKeys(pattern: string): Promise<string[]> {
+  assertTestRedis();
+  const c = await getClient();
+  return await c.keys(pattern);
+}
